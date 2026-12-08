@@ -1598,20 +1598,9 @@ func KeepLinked(ctx context.Context, interval time.Duration) {
 		keepTaken()
 		// a git worktree made or removed beside a project follows it
 		keepProjectTrees()
-		// Claude Code's auto-compaction beside a bili plugin magpie
-		// installed before it kept it on
-		keepBiliCompact()
 		// the router's entry in Codex, as an address or a command, after
 		// a proxy was set or taken out (hubBridged)
 		keepHubBridged()
-		// rtk's folder in Codex's sandbox, for a Codex RTK was switched
-		// on for before magpie gave it one (rtk_codex_roots.go)
-		keepCodexRTKRoot()
-		// the Node.js context-mode runs on, once an agent updated it or
-		// that Node is gone (ctxmode_node.go)
-		keepCtxNode()
-		// bili start, while an agent goes through its /bili/ prefix
-		keepBiliServe(ctx)
 		// the skills and prompts of a Remote magpie's Library, when
 		// switched on (borrow.go)
 		keepBorrowed(ctx)

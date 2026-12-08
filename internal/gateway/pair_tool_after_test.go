@@ -56,7 +56,7 @@ func openaiPairing(body []byte) string {
 }
 
 // JiYiice on X: Pi through magpie on a ChatGPT account's model, with a
-// context-compression proxy in front ("billion-context") whose own
+// context-compression proxy in front whose own
 // "compress" call reached magpie with no result after it, its result
 // before it. The ChatGPT backend refused every retry of the conversation:
 // "No tool output found for function call

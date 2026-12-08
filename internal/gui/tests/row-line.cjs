@@ -1,9 +1,4 @@
 // rowsUndivided(root): every row of a list drawn right under another row
-// of it with no line between them. A list's rows are parted by a line
-// (app.css: .row + .row, a border on top), or a list draws its own (an
-// inset shadow, the row above's bottom border); a row that clears its
-// border to look like a button lost it (Guanran928 on X: Library ›
-// context-mode's "… and 1 more" row sat on the agent above it with no line).
 // Rows of a closed fold, hidden rows and rows that float are not pairs.
 // Run in the page, as a string: page.evaluate(`(${rowsUndivided})(document.body)`).
 function rowsUndivided(root) {

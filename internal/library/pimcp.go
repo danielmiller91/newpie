@@ -527,3 +527,8 @@ func orEmpty(b []byte) []byte {
 	}
 	return b
 }
+
+func exists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
+}

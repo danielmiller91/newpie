@@ -109,8 +109,6 @@ defaultThinkingLevel: high
 advisor:
   enabled: true
   review: turn
-extensions:
-  - npm:billion-context
 packages:
   - npm:omp-pkg
 providers:
@@ -161,7 +159,7 @@ func TestCollectAgentFilesLeavesSecretsAndMagpie(t *testing.T) {
 		"gpt-5", "model_provider", "model_reasoning_effort", "openai_base_url", "experimental_realtime_ws_base_url", "model_providers",
 		"sk-proj", "eyJ", "accessToken", "defaultProvider", "defaultModel", "packages",
 		"modelRoles", "fallbackChains", "enabledModels", "agentModelOverrides",
-		"defaultThinkingLevel", "advisor", "billion-context", "omp-pkg", "sk-omp-secret", "dropme", "providers",
+		"defaultThinkingLevel", "advisor", "omp-pkg", "sk-omp-secret", "dropme", "providers",
 	} {
 		if strings.Contains(all, gone) {
 			t.Errorf("%q is carried:\n%s", gone, all)
@@ -298,7 +296,7 @@ func TestPutAgentFilesMerges(t *testing.T) {
 	if !strings.Contains(osStr, filepath.ToSlash(filepath.Join(h2, "omp-scripts"))) && !strings.Contains(osStr, filepath.Join(h2, "omp-scripts")) {
 		t.Errorf("omp bash.workDir not under this home:\n%s", osStr)
 	}
-	for _, gone := range []string{"v4-pro", "fallbackChains", "enabledModels", "agentModelOverrides", "defaultThinkingLevel", "advisor", "billion-context", "sk-omp-secret"} {
+	for _, gone := range []string{"v4-pro", "fallbackChains", "enabledModels", "agentModelOverrides", "defaultThinkingLevel", "advisor", "sk-omp-secret"} {
 		if strings.Contains(osStr, gone) {
 			t.Errorf("omp config.yml leaked %q:\n%s", gone, osStr)
 		}

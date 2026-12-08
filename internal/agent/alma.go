@@ -576,94 +576,11 @@ func (s *almaSide) magpie(ps []almaProvider) *almaProvider {
 	}
 	for i := range ps {
 		if (ps[i].Type == "openai" || ps[i].Type == "custom") && ps[i].BaseURL != "" &&
-			(sameHost(ps[i].BaseURL, s.v1()) || chainsToGateway(ps[i].BaseURL, s.v1())) {
+			sameHost(ps[i].BaseURL, s.v1()) {
 			return &ps[i]
 		}
 	}
 	return nil
-}
-
-// prefix is what stands before the gateway's address in base, the baseURL
-// of magpie's provider in Alma: a local proxy's route
-// (billion-context's http://127.0.0.1:8787/bili/), which stays when magpie
-// writes the baseURL, after the gateway's port moved too. "" without one.
-func (s *almaSide) prefix(base string) string {
-	base = strings.TrimSuffix(strings.TrimSpace(base), "/")
-	if p, ok := strings.CutSuffix(base, s.v1()); ok && p != "" && loopbackWithPath(strings.TrimSuffix(p, "/")) {
-		return p
-	}
-	return biliToMagpie(base)
-}
-
-// almaThrough, in the stash, is the prefix AlmaThrough put magpie's
-// provider in Alma behind: what AlmaURL goes by while Alma is closed, and
-// whether magpie put it there.
-const almaThrough = "alma.through"
-
-// AlmaThrough points magpie's provider in Alma (a, this computer's Alma) at
-// the gateway through prefix, an address a local proxy takes the gateway's
-// after (billion-context's http://127.0.0.1:8787/bili/), or back at the
-// gateway with "". Alma must be running, and on magpie already. A model pick
-// and a sync keep the prefix (JohnWangggg on Discord).
-func AlmaThrough(a *Agent, prefix string) error {
-	if a == nil || a.ID != "alma" || a.through == nil {
-		return errors.New("not Alma")
-	}
-	return a.through(prefix)
-}
-
-// AlmaURL is the baseURL of magpie's provider in Alma (a, this computer's
-// Alma), "" without one. While Alma is closed, where only Alma can say, it is
-// the one AlmaThrough left there: the proxy is then up when Alma opens.
-func AlmaURL(a *Agent) string {
-	if a == nil || a.ID != "alma" {
-		return ""
-	}
-	return almaHere.url()
-}
-
-func (s *almaSide) url() string {
-	ps, err := s.providersSeen()
-	if err != nil {
-		if p := stashShared()[s.skey(almaThrough)]; p != "" {
-			return p + s.v1()
-		}
-		return ""
-	}
-	if p := s.magpie(ps); p != nil {
-		return p.BaseURL
-	}
-	return ""
-}
-
-// through is AlmaThrough on this side.
-func (s *almaSide) through(prefix string) error {
-	ps, err := s.providers()
-	if err != nil {
-		return err
-	}
-	p := s.magpie(ps)
-	if prefix != "" && (p == nil || !p.Enabled) {
-		return errors.New("connect Alma to magpie first: pick one of magpie's models for it on the Agents page")
-	}
-	if p != nil && p.BaseURL != prefix+s.v1() {
-		if err := s.repoint(p, map[string]any{"baseURL": prefix + s.v1()}); err != nil {
-			return err
-		}
-	}
-	if prefix != "" {
-		stash(map[string]string{s.skey(almaThrough): prefix})
-	} else {
-		s.unthrough()
-	}
-	return nil
-}
-
-// unthrough forgets the prefix AlmaThrough left.
-func (s *almaSide) unthrough() {
-	if stashShared()[s.skey(almaThrough)] != "" {
-		forget(s.skey(almaThrough))
-	}
 }
 
 // repoint sends body, a change with a baseURL in it, to p. Alma empties a
@@ -1026,7 +943,7 @@ func (s *almaSide) wire() (string, error) {
 			made = *p
 		}
 		p = &made
-	} else if base := s.prefix(p.BaseURL) + s.v1(); p.BaseURL != base || !p.Enabled {
+	} else if base := s.v1(); p.BaseURL != base || !p.Enabled {
 		if !p.Enabled && !almaMade(p) {
 			// a Magpie of the user's own in Alma, turned off: off again
 			// when magpie is (almaSet)
@@ -1289,7 +1206,6 @@ func (s *almaSide) set(v string) (err error) {
 			// 起来"). Its data, which only it changes, loses magpie's
 			// provider if it is installed again (Sync).
 			stash(map[string]string{s.skey(almaTakeOut): "1"})
-			s.unthrough()
 			return nil
 		}
 		if err != nil {
@@ -1301,7 +1217,6 @@ func (s *almaSide) set(v string) (err error) {
 		}
 		p := s.magpie(ps)
 		if p == nil {
-			s.unthrough()
 			return nil
 		}
 		if pid, _, _ := strings.Cut(almaDefault(m), ":"); pid == p.ID {
@@ -1319,16 +1234,6 @@ func (s *almaSide) set(v string) (err error) {
 			}
 		}
 		if !almaMade(p) {
-			// the user's own Magpie in Alma (its preset, set up there
-			// first): Alma no longer starts on it, and it stays, as it
-			// was before magpie used it, with an embedding model on it
-			// left as the user picked it while it stays on; off the
-			// proxy magpie put it behind, not off one the user did
-			if stashShared()[s.skey(almaThrough)] != "" {
-				if err := s.through(""); err != nil {
-					return err
-				}
-			}
 			if stashShared()[s.skey(almaWasOff)] == p.ID {
 				if err := s.unsetEmbed(p.ID); err != nil {
 					return err
@@ -1347,7 +1252,6 @@ func (s *almaSide) set(v string) (err error) {
 		if err := s.do("DELETE", "/api/providers/"+p.ID, nil, nil); err != nil {
 			return err
 		}
-		s.unthrough()
 		return nil
 	}
 	if ref, ok := strings.CutPrefix(v, magpieID+"/"); ok {
@@ -1460,7 +1364,6 @@ func alma() *Agent {
 	})
 	a.UA = []string{"alma"}
 	a.Path = almaAPI
-	a.through = almaHere.through
 	return a
 }
 
@@ -1515,9 +1418,6 @@ func almaAgent(s *almaSide, dir string, there func() bool) *Agent {
 				return nil
 			}
 			p := s.magpie(ps)
-			if p == nil || s.prefix(p.BaseURL) == "" {
-				s.unthrough() // taken off the proxy in Alma itself
-			}
 			if p == nil {
 				return nil
 			}

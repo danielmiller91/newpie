@@ -104,13 +104,13 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
           for (const where of ["library", "settings › usage", "library › memory"]) {
             assert.ok(seen[where] >= 2, `${where}: only ${seen[where]} cards were found`);
           }
+
           // Skills' library part is its list alone since 12-30: the install
           // card it stood under (the 11-23 pair) is Discover's search now
           assert.ok(seen["library › skills › library"] >= 1, "library › skills › library: its list was not found");
-          // the page's card, a card for each of two WSL distros, the agents
-          for (const where of ["library › rtk", "library › bili"]) {
             assert.ok(seen[where] >= 4, `${where}: only ${seen[where]} cards were found`);
           }
+
           assert.deepEqual(bad, [], `${bad.length} pairs of cards touch`);
           assert.deepEqual(errors, []);
         });

@@ -34,7 +34,6 @@ const FOUND = () => [
   { key: "k-fmt", agent: "claude", event: "PostToolUse", matcher: "Edit", commands: ["prettier -w"], file: CLAUDE, hook: { name: "prettier", event: "after-tool", matcher: "Edit", command: "prettier -w", agents: ["claude"] } },
   { key: "k-note", agent: "codex", event: "Stop", commands: ["notify-me"], file: CODEX, hook: { name: "notify-me", event: "turn-end", command: "notify-me", agents: ["codex"] } },
   { key: "k-two", agent: "codex", event: "PostToolUse", matcher: "Bash", commands: ["lint-a", "lint-b"], file: CODEX, why: "several" },
-  { key: "k-rtk", agent: "claude", event: "PreToolUse", matcher: "Bash", commands: ["rtk hook claude"], file: CLAUDE, own: "rtk" },
 ];
 const lib = (state) => ({
   dir: `${HOME}/.magpie/library`, backups: `${HOME}/.magpie/backups`, home: HOME,
@@ -155,7 +154,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
             const state = { hooks: [], found: FOUND() }, posts = [], errors = [];
             const { ctx, page } = await open(state, posts, errors);
             const rows = page.locator("#view-library .lib-foundhook"), head = page.locator("#view-library .lib-foundhookhead");
-            assert.equal(await rows.count(), 5, "RTK's own hook isn't listed");
+            assert.equal(await rows.count(), 5);
             const twin = rows.nth(1);
             const twinIn = twin.getByRole("button", { name: w("Bring in"), exact: true });
             assert(await twinIn.isDisabled(), "a second copy of an entry can't be brought in");

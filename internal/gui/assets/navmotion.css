@@ -93,16 +93,6 @@
 .nav-play .cm-s { transform-box: view-box; transform-origin: 8px 8px; animation: nm-press 280ms var(--nm-out), nm-draw 180ms var(--nm-out) 100ms backwards; }
 /* rules: the item is checked off */
 .nav-play .ru-c { animation: nm-draw 240ms var(--nm-out) 40ms backwards; }
-/* RTK: the output runs long, then is cut short */
-.nav-play .rt-p { animation: nm-nudge 360ms var(--nm-out); }
-.nav-play .rt-o { transform-origin: 0 50%; animation: nm-rtO 360ms var(--nm-io); }
-/* billion-context: both ends press in toward the line */
-.nav-play .bl-t { animation: nm-blT 340ms var(--nm-io); }
-.nav-play .bl-b { animation: nm-blB 340ms var(--nm-io); }
-.nav-play .bl-l { transform-origin: center; animation: nm-blL 340ms var(--nm-io); }
-/* context-mode: the box lets one line out */
-.nav-play .cx-b { transform-origin: 50% 100%; animation: nm-cxB 340ms var(--nm-out); }
-.nav-play .cx-a { animation: nm-cxA 340ms var(--nm-out); }
 /* Agents: this computer's lid opens and a line is written on its screen;
    the other computer comes out from behind the first, which gives way */
 .nav-play .ag-lid { transform-origin: 50% 100%; animation: nm-agLid 260ms var(--nm-out); }
@@ -217,12 +207,6 @@
 @keyframes nm-nod { 0%, 100% { transform: none; } 30% { transform: translateY(-.7px); } }
 @keyframes nm-saIn { 0% { opacity: 0; transform: translateX(-3.5px) scale(.5); } 60% { opacity: 1; transform: translateX(.3px) scale(1.05); } 100% { transform: none; } }
 @keyframes nm-press { 0%, 100% { transform: none; } 30% { transform: scale(.9); } }
-@keyframes nm-rtO { 0% { transform: none; } 30% { transform: scaleX(1.9); } 65% { transform: scaleX(.45); } 100% { transform: none; } }
-@keyframes nm-blT { 0%, 100% { transform: none; } 40%, 60% { transform: translateY(1.5px); } }
-@keyframes nm-blB { 0%, 100% { transform: none; } 40%, 60% { transform: translateY(-1.5px); } }
-@keyframes nm-blL { 0%, 100% { transform: none; } 40%, 60% { transform: scaleX(1.18); } }
-@keyframes nm-cxB { 0%, 100% { transform: none; } 20% { transform: scaleY(.92); } }
-@keyframes nm-cxA { 0% { opacity: 0; transform: translateY(-3.2px); } 55% { opacity: 1; transform: translateY(.7px); } 100% { transform: none; } }
 @keyframes nm-agLid { 0% { transform: scaleY(.15); } 70% { transform: scaleY(1.06); } 100% { transform: none; } }
 @keyframes nm-agKb { 0%, 100% { transform: none; } 30% { transform: scaleX(.92); } }
 @keyframes nm-agLn { 0% { opacity: 1; stroke-dashoffset: 1; } 55% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }

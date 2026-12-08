@@ -222,20 +222,6 @@ func TestDshGeminiLevels(t *testing.T) {
 	}
 }
 
-// A route behind a local proxy's prefix (DshThrough) is read back from the
-// Gemini route's /v1beta too, so a home with only a Gemini on magpie keeps
-// the prefix through a sync.
-func TestDshReachThroughTheGeminiRoute(t *testing.T) {
-	_, dir, web := dshRouteHome(t)
-	const prefix = "http://127.0.0.1:8787/bili/"
-	gw := gateway.URL()
-	os.WriteFile(web, []byte("- id: llm-pi-ai # magpie\n  name: \"@deepseek-ai/dsh-llm-pi-ai\"\n  config:\n    providers:\n"+
-		"      magpie-gemini:\n        displayName: Magpie · Gemini\n        apiKeyEnv: "+dshKeyRef+"\n        api: google-generative-ai\n        baseURL: "+prefix+gw+"/v1beta\n        models:\n          - id: gem/gemini-3-flash\n"), 0o644)
-	if got := dshReach(dir, gw); got != prefix+gw {
-		t.Fatalf("dshReach %q", got)
-	}
-}
-
 // DSH's Gemini route goes out through Google's SDK, whose User-Agent comes
 // first and DSH's after it (captured from dsh 0.2.2-rc.5 against a fake
 // Gemini endpoint), with the plain token: its calls are DSH's, so the
