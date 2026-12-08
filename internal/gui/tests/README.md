@@ -301,13 +301,6 @@ node --test --test-concurrency=1 internal/gui/tests/gateway-caller-keys.test.cjs
 
 ## Other Browser Regressions
 
-`artifact-install.test.cjs` checks navigation preload with the real
-artifact service worker and a loopback server that records request headers.
-In Chromium a viewer reload and a live iframe refresh each use their preload
-once (#8060), a failed frame stays a failed navigation, and only the app's
-window gets the offline page. A run of the worker with no navigation preload
-checks that it leaves every navigation to the browser.
-
 `site-import-gmicloud.test.cjs` selects GMI Cloud in the site's English,
 Chinese and Japanese link builders, then clicks through to the real import
 preview in Chromium and WebKit at wide and narrow widths. It checks the
@@ -315,29 +308,6 @@ preset, key and models handed to magpie, its name and loaded icon, and that
 the key is not displayed. Only the landing page's automatic external-app
 handoff is suppressed; every resource comes from local site files.
 
-`artifacts-page.test.cjs` checks Work › Artifacts (docs/subsystems/artifacts.md):
-its button after Library's and gone with the Library off, a row per
-artifact newest first naming the agent and, with more than one, its
-versions; a click opens the newest, the menu copies its link, opens an
-earlier version from the app's menu (none with one version) and deletes it
-after asking, with no click opening the row twice. None says so, and a
-find field shows from 8. Every language, both engines, a window at 1000
-and 560 and a browser at 420, with no sideways scroll and the API faked.
-
-`artifact-runtime.test.cjs` checks the page runtime (internal/artifact/runtime.js)
-as a page written for claude.ai's meets it: window.claude before the page's
-scripts, db and user resolved and the rest null, a bad path a TypeError at
-once, refused calls rejected with their code, every call text/plain from
-Origin null with the page's token, onSnapshot following the page's writes
-and the agent's, a page that declares artifact publishing itself (the
-whole page reloads every open view, files keep the saving view running and
-build on its version, a conflict sends the loser to the winner, ifMatch's
-answer brings another's save), publish: false refusing with nothing sent,
-a page that declares assets uploading a file as its bytes (options.type
-over the blob's), showing it in an <img> from /_blob/, listing and
-deleting it, with its own mistakes refused before any request, and a
-shared copy resolving every capability null, assets too. Both engines, under the
-sandbox CSP, the store faked.
 
 `mask-alert.test.cjs` checks Insights › Masking's Masking alert (Must2333 on
 X): after the page's list and not in Settings › Usage (nb5p on Discord), Off

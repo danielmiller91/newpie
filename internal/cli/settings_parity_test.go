@@ -191,11 +191,6 @@ var cliForRoute = map[string]string{
 	"POST /api/settings/search-count":      "magpie search count",
 	"POST /api/settings/update-mirror":     "magpie update mirror",
 	"POST /api/sync":                       "magpie sync",
-	"GET /api/artifacts":                   "magpie artifacts",
-	"POST /api/artifacts/delete":           "magpie artifacts delete",
-	"POST /api/artifacts/share":            "magpie artifacts share",
-	"POST /api/artifacts/unshare":          "magpie artifacts unshare",
-	"POST /api/artifacts/owner-link":       "magpie artifacts open-shared",
 	"GET /api/davsync":                     "magpie webdav",
 	"POST /api/backup/export":              "magpie backup",
 	"POST /api/backup/import":              "magpie restore",
@@ -344,7 +339,6 @@ var notYet = map[string]string{
 	"POST /api/settings/minimax-checkin":         S2, // api.go
 	"POST /api/settings/panel-shortcut":          W,  // api.go
 	"POST /api/settings/page-reader":             S2, // api.go
-	"POST /api/settings/panel-art":               W,  // api.go: the tray panel's Artifacts tab, turned off from the tab's menu
 	"POST /api/settings/plain-names":             S2, // api.go
 	"POST /api/settings/plugin-checkin":          S2, // api.go
 	"POST /api/settings/relay-checkin":           S2, // api.go
@@ -556,8 +550,6 @@ var notYet = map[string]string{
 	"POST /api/keys/{action}":                    P,  // providers.go
 	"POST /api/login/{action}":                   P,  // providers.go
 	"POST /api/open":                             W,  // providers.go
-	"POST /api/page":                             W,  // providers.go
-	"POST /api/partner":                          P,  // providers.go
 	"POST /api/providers/arrange":                W,  // providers.go
 	"POST /api/providers/groups":                 W,  // provgroups.go: the Providers page's own groups, how it shows the list
 	"POST /api/providers/groups/fold":            W,  // provgroups.go: one of them folded or open

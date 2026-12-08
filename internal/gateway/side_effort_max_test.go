@@ -71,7 +71,7 @@ func TestSideMaxReachesCodex(t *testing.T) {
 	}
 	const plain = `{"model":"codex/gpt-6-luna","max_tokens":4096,"system":"s","messages":[{"role":"user","content":"u"}]}`
 	for _, want := range []string{"low", "medium", "high", "xhigh", "max"} {
-		q := ask(WithSideEffort([]byte(plain), "codex/gpt-6-luna", want))
+		q := ask(WithSideEffortIn(provider.Anthropic, []byte(plain), "codex/gpt-6-luna", want))
 		if got := q.Get("reasoning.effort").String(); got != want {
 			t.Errorf("picked %s, the backend was sent %q: %s", want, got, q.Raw)
 		}

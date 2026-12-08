@@ -13,7 +13,7 @@ func TestNousPortalPreset(t *testing.T) {
 	if p.Chat != "https://inference-api.nousresearch.com/v1" || p.Responses != "" || p.Anthropic != "" {
 		t.Fatalf("endpoints: %q %q %q", p.Chat, p.Responses, p.Anthropic)
 	}
-	if p.Name != "Nous Portal" || p.Icon != "nousresearch" || p.KeysURL != "https://portal.nousresearch.com" {
+	if p.Name != "Nous Portal" || p.Icon != "generic" || p.KeysURL != "https://portal.nousresearch.com" {
 		t.Fatalf("preset: %+v", p)
 	}
 	pr := Preset("nous")
@@ -22,7 +22,7 @@ func TestNousPortalPreset(t *testing.T) {
 	}
 	// an entry another app has at the Portal (Hermes Agent's base_url) is the preset
 	im, why := imported("Nous", "k", endpoints{chat: "https://inference-api.nousresearch.com/v1/"}, nil)
-	if why != "" || im.Preset != "nous" || im.Icon != "nousresearch" || im.Anthropic != "" {
+	if why != "" || im.Preset != "nous" || im.Icon != "generic" || im.Anthropic != "" {
 		t.Fatalf("imported: %q %+v", why, im)
 	}
 }

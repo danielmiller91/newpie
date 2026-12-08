@@ -258,7 +258,7 @@ func cindy() *Agent {
 		dir = dirs[0]
 	}
 	return &Agent{
-		ID: "cindy", Name: "Cindy", Icon: "cindy",
+		ID: "cindy", Name: "Cindy", Icon: "generic",
 		UA:  []string{"cindy"},
 		Dir: dir, Path: dir,
 		detect: func() bool {

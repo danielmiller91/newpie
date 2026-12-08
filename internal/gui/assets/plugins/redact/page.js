@@ -747,7 +747,7 @@ function maskOneOpen(key, r) {
   if (!key) return;
   maskTipOff();
   const o = maskO = { key, r: r || maskL.records.find((x) => x.key === key) || null, sent: undefined, leaves: null, vals: new Map(), view: "both", pick: "", open: new Set(), whole: new Set() };
-  $("#maskCard").hidden = $("#maskList").hidden = $("#maskDemo").hidden = true;
+  $("#maskCard").hidden = $("#maskList").hidden = true;
   xqd?.wake();
   $("#maskOne").hidden = false;
   drawMaskOne();
@@ -781,7 +781,7 @@ function maskOneClose() {
   maskO = null;
   $("#maskOne").hidden = true;
   $("#maskOne").replaceChildren();
-  $("#maskCard").hidden = $("#maskList").hidden = $("#maskDemo").hidden = false;
+  $("#maskCard").hidden = $("#maskList").hidden = false;
   xqd?.wake();
   drawMaskList();
 }

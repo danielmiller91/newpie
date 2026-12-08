@@ -123,7 +123,7 @@ func hanako(home string) *Agent {
 		return hanakoRemove(dir)
 	}
 	return &Agent{
-		ID: "hanako", Name: "OpenHanako", Icon: "hanako", Aliases: []string{"openhanako", "hana", "hanaagent"},
+		ID: "hanako", Name: "OpenHanako", Icon: "generic", Aliases: []string{"openhanako", "hana", "hanaagent"},
 		// what its provider client sends, though the key names it first
 		UA:  []string{"hanaagent"},
 		Dir: dir, Path: path,

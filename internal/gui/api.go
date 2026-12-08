@@ -1448,13 +1448,6 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 		// and the text size, which the Mac's header measures against the
 		// traffic lights
 		boot := map[string]any{"lang": s.Lang, "theme": s.Theme, "textSize": s.TextSize, "web": isWeb(w)}
-		// A loopback browser can reach this Web page through a tunnel.
-		// Its explicitly configured base lets artifact links follow it.
-		if isWeb(w) {
-			if at := ArtifactsAt(); at != "" {
-				boot["artifactWebBase"] = at
-			}
-		}
 		// and the version that served the page: a browser's page reloads
 		// once another answers in its place (visamzh on X), as after its
 		// own restart to update (backAsNew)
@@ -2059,7 +2052,6 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 	}
 	privacyModelRoutes(mux, w)
 	maskingRoutes(mux)
-	artifactRoutes(mux)
 	builtinRoutes(mux)
 	mux.HandleFunc("GET /api/settings", func(rw http.ResponseWriter, r *http.Request) {
 		access.MigrateLegacyLANKeyBestEffort()
@@ -2373,26 +2365,6 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 		}
 		s := settings.Load()
 		s.GuideHidden = in.Hidden
-		if err := settings.Save(s); err != nil {
-			fail(rw, err)
-			return
-		}
-		writeJSON(rw, settingsState())
-	})
-	// the tray panel's Artifacts tab turned off, from the tab's menu, or
-	// shown again from Settings › General (PanelArtHidden)
-	mux.HandleFunc("POST /api/settings/panel-art", func(rw http.ResponseWriter, r *http.Request) {
-		var in struct{ Hidden bool }
-		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-			fail(rw, err)
-			return
-		}
-		s, err := settings.LoadChecked()
-		if err != nil {
-			fail(rw, err)
-			return
-		}
-		s.PanelArtHidden = in.Hidden
 		if err := settings.Save(s); err != nil {
 			fail(rw, err)
 			return

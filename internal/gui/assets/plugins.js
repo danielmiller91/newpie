@@ -251,7 +251,6 @@
 
   async function load() {
     backAt = performance.now();
-    window.pmPartners?.again();
     if (!mine && !listings) draw();
     const mineIn = loadMine().then(() => { draw(); window.renderPluginDot?.(); });
     const listed = loadListings().then(draw);
@@ -276,7 +275,6 @@
         drawBody();
       });
     }
-    import("./pluginpartners.js").then(drawBody, () => {});
     import("./pluginglide.js").catch(() => {});
     await Promise.all(parts);
     askGit();
@@ -320,8 +318,7 @@
   // plugins with an update are named at the top
   window.pluginTabTo = (id) => { tab = id; };
   // opened from another page (app.js show): on Installed when an update
-  // waits, and the opening counted for its partners (provider.CountPage)
-  window.pmOpen = (up) => { if (up) tab = "installed"; api("page", { page: "plugins" }).catch(() => {}); };
+  window.pmOpen = (up) => { if (up) tab = "installed"; };
   // pluginQuery: Discover, looking for q (the add sheet found nothing by it)
   window.pluginQuery = (q) => {
     query = q;
@@ -1196,8 +1193,6 @@
     const match = (l) => !f || [l.name, l.package, summary(l), (l.providers || []).join(" "), l.npm?.publisher || "", l.github?.owner || ""].join(" ").toLowerCase().includes(f);
     const all = everything(match);
     const out = [];
-    const partners = window.pmPartners?.({ f, all: everything(() => true), kindPick, srcPick, onlyNew, entryOf, kindOf, opens, npm, logo, actionFor, glyph, OUTL });
-    if (partners) out.push(partners);
     if (!f) {
       const rec = recSection(all);
       if (rec) out.push(rec);

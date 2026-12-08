@@ -77,8 +77,8 @@ func TestPluginPageReadsADay(t *testing.T) {
 	if ic, ok := pageIconOf("openai"); !ok || !ic.Mono {
 		t.Errorf("openai's logo: %+v", ic)
 	}
-	if ic, ok := pageIconOf("alma"); !ok || ic.Mono || !strings.HasPrefix(ic.Src, "data:image/png;base64,") {
-		t.Errorf("alma's logo: %+v", ic)
+	if ic, ok := pageIconOf("aigocode"); !ok || ic.Mono || !strings.HasPrefix(ic.Src, "data:image/png;base64,") {
+		t.Errorf("aigocode's logo: %+v", ic)
 	}
 	for _, name := range []string{"", "generic", "../../app.js", "https://x.example/a.svg", `C:\a`, "no-such-logo"} {
 		if ic, ok := pageIconOf(name); ok {

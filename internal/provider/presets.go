@@ -32,14 +32,12 @@ type PresetDef struct {
 	Decide    string   `json:"decide,omitempty"` // a decision API: the provider only routes (see decide.go)
 	Catalog   string   `json:"catalog,omitempty"`
 	Website   string   `json:"website,omitempty"`
-	SiteHost  string   `json:"siteHost,omitempty"` // a partner's: the host its usemagpie.ai/go Website sends the browser to, which the editor's link reads
 	KeysURL   string   `json:"keysUrl,omitempty"`
-	NoKey     bool     `json:"noKey,omitempty"`     // local servers: a key is optional
-	KeyHint   string   `json:"keyHint,omitempty"`   // the key field's placeholder, when it says more than NoKey's
-	Sponsored bool     `json:"sponsored,omitempty"` // shown first, with a tag
-	Note      string   `json:"note,omitempty"`      // one line under the name
-	Short     string   `json:"short,omitempty"`     // the add sheet's name for it, when Name is long
-	Regions   []Region `json:"regions,omitempty"`   // base-URL choices (a relay's regional endpoints, a vendor's plans)
+	NoKey     bool     `json:"noKey,omitempty"`   // local servers: a key is optional
+	KeyHint   string   `json:"keyHint,omitempty"` // the key field's placeholder, when it says more than NoKey's
+	Note      string   `json:"note,omitempty"`    // one line under the name
+	Short     string   `json:"short,omitempty"`   // the add sheet's name for it, when Name is long
+	Regions   []Region `json:"regions,omitempty"` // base-URL choices (a relay's regional endpoints, a vendor's plans)
 	// RegionLabel names what the Regions choose between, "Region" if unset.
 	RegionLabel string `json:"regionLabel,omitempty"`
 	// SplitAccounts is set on a partner whose regions are China's and
@@ -127,8 +125,7 @@ type Region struct {
 	KeysURL string `json:"keysUrl,omitempty"`
 	// Website, when the region's docs are another page than the preset's,
 	// is where the editor's link goes.
-	Website  string `json:"website,omitempty"`
-	SiteHost string `json:"siteHost,omitempty"` // as PresetDef's
+	Website string `json:"website,omitempty"`
 	// Catalog, for a region whose models another models.dev entry names
 	// than the preset's (Tencent Cloud's pay as you go, beside its plan's
 	// none), is that entry's id.
@@ -274,24 +271,22 @@ var presets = []PresetDef{
 	{ID: "meta", Name: "Meta Model API", Short: "Meta", Icon: "meta-color", Kind: KindVendor, Catalog: "meta",
 		Chat: "https://api.meta.ai/v1", Responses: "https://api.meta.ai/v1",
 		Website: "https://dev.meta.ai/docs", KeysURL: "https://dev.meta.ai"},
-	// Kimi's key pages and sites carry its referral (aff=magpie), as its
-	// partner card's do: Kimi sponsors magpie
 	{ID: "moonshot", Name: "Kimi", Icon: "kimi", Kind: KindVendor, Catalog: "moonshotai",
 		Chat: "https://api.moonshot.ai/v1", Anthropic: "https://api.moonshot.ai/anthropic",
-		Website: "https://platform.kimi.ai?aff=magpie", KeysURL: "https://platform.kimi.ai/console/api-keys?aff=magpie"},
+		Website: "https://platform.kimi.ai", KeysURL: "https://platform.kimi.ai/console/api-keys"},
 	{ID: "moonshot-cn", Name: "Kimi (China)", Icon: "kimi", Kind: KindVendor, Catalog: "moonshotai",
 		Chat: "https://api.moonshot.cn/v1", Anthropic: "https://api.moonshot.cn/anthropic",
-		Website: "https://platform.kimi.com?aff=magpie", KeysURL: "https://platform.kimi.com/console/api-keys?aff=magpie"},
+		Website: "https://platform.kimi.com", KeysURL: "https://platform.kimi.com/console/api-keys"},
 	// a Kimi Code membership's own endpoints (k3, kimi-for-coding …): Kimi
 	// lets members use them from third-party tools, keyed at its console
 	{ID: "kimi-code", Name: "Kimi Code", Icon: "kimi", Kind: KindVendor, Catalog: "kimi-code-plan-global",
 		Chat: "https://api.kimi.ai/coding/v1", Anthropic: "https://api.kimi.ai/coding",
 		Note:    "Membership",
-		Website: "https://www.kimi.ai/code?aff=magpie", KeysURL: "https://www.kimi.ai/code/console?aff=magpie"},
+		Website: "https://www.kimi.ai/code", KeysURL: "https://www.kimi.ai/code/console"},
 	{ID: "kimi-code-cn", Name: "Kimi Code (China)", Icon: "kimi", Kind: KindVendor, Catalog: "kimi-code-plan-cn",
 		Chat: "https://api.kimi.com/coding/v1", Anthropic: "https://api.kimi.com/coding",
 		Note:    "Membership",
-		Website: "https://www.kimi.com/code?aff=magpie", KeysURL: "https://www.kimi.com/code/console?aff=magpie"},
+		Website: "https://www.kimi.com/code", KeysURL: "https://www.kimi.com/code/console"},
 	{ID: "zhipu", Name: "Zhipu GLM", Icon: "zhipu-color", Kind: KindVendor, Catalog: "zhipuai",
 		Chat: "https://open.bigmodel.cn/api/paas/v4", Anthropic: "https://open.bigmodel.cn/api/anthropic",
 		Website: "https://open.bigmodel.cn", KeysURL: "https://open.bigmodel.cn/usercenter/proj-mgmt/apikeys",
@@ -653,7 +648,7 @@ var presets = []PresetDef{
 	// anthropic/* models, so Claude Code's requests are translated to chat
 	// completions for every model. Model ids are vendor/model, as its
 	// /v1/models lists them.
-	{ID: "nous", Name: "Nous Portal", Icon: "nousresearch", Kind: KindVendor, Hosts: true,
+	{ID: "nous", Name: "Nous Portal", Icon: "generic", Kind: KindVendor, Hosts: true,
 		Chat:    "https://inference-api.nousresearch.com/v1",
 		Note:    "Nous Research · Hermes and other models",
 		Website: "https://portal.nousresearch.com", KeysURL: "https://portal.nousresearch.com"},
@@ -836,11 +831,9 @@ var presets = []PresetDef{
 	// protocol, as its docs/api page gives it, Chat and Responses at /v1
 	// and Messages at the root; a key serves its group's models alone,
 	// which /v1/models lists, and its balance is sub2api's /v1/usage
-	// (balance_probe.go). Its site carries the invite AIGoCode sponsors
-	// magpie with, as Kimi's do.
 	{ID: "aigocode", Name: "AIGoCode", Icon: "aigocode", Kind: KindRelay,
 		Chat: "https://api.aigocode.dev/v1", Responses: "https://api.aigocode.dev/v1", Anthropic: "https://api.aigocode.dev",
-		Website: "https://www.aigocode.net/invite/MAGPIE?utm_source=magpie&utm_medium=app", KeysURL: "https://www.aigocode.net/dashboard/keys"},
+		Website: "https://www.aigocode.net", KeysURL: "https://www.aigocode.net/dashboard/keys"},
 
 	// Jev answers no conversation: it decides which of a routing group's
 	// models takes a turn, and how hard it thinks
@@ -1001,20 +994,8 @@ func mantleRegions(ids ...string) []Region {
 	return out
 }
 
-// Presets lists every preset, sponsored ones first within their kind.
 func Presets() []PresetDef {
-	out := make([]PresetDef, 0, len(presets))
-	for _, p := range presets {
-		if p.Sponsored {
-			out = append(out, p)
-		}
-	}
-	for _, p := range presets {
-		if !p.Sponsored {
-			out = append(out, p)
-		}
-	}
-	return out
+	return slices.Clone(presets)
 }
 
 // presetAliases are ids presets carried before, each the preset since and
@@ -1093,20 +1074,46 @@ func (p *Provider) moveEndpoints() {
 	}
 }
 
-// Preset finds a preset by id, or by an id it carried before
-// (presetAliases), or a partner listed now or before (partners.go).
-func Preset(id string) *PresetDef {
-	if pr := builtinPreset(id); pr != nil {
-		return pr
-	}
-	return partnerPreset(id)
+var savedPresets = []PresetDef{
+	{ID: "kimi", Name: "Kimi Code", RegionLabel: "Plan", Chat: "https://api.kimi.com/coding/v1", Anthropic: "https://api.kimi.com/coding", Catalog: "kimi-code-plan-cn", Website: "https://www.kimi.com/code", KeysURL: "https://www.kimi.com/code", Icon: "generic", Kind: KindVendor, SplitAccounts: true, Regions: []Region{
+		{ID: "cn", Name: "China", Chat: "https://api.kimi.com/coding/v1", Anthropic: "https://api.kimi.com/coding", Catalog: "kimi-code-plan-cn", Website: "https://www.kimi.com/code", KeysURL: "https://www.kimi.com/code"},
+		{ID: "global", Name: "Global", Chat: "https://api.kimi.ai/coding/v1", Anthropic: "https://api.kimi.ai/coding", Catalog: "kimi-code-plan-global", Website: "https://www.kimi.ai/code", KeysURL: "https://www.kimi.ai/code"},
+		{ID: "api-cn", Name: "Pay as you go · China", Chat: "https://api.moonshot.cn/v1", Anthropic: "https://api.moonshot.cn/anthropic", Catalog: "moonshotai", Website: "https://platform.kimi.com", KeysURL: "https://platform.kimi.com"},
+		{ID: "api", Name: "Pay as you go · Global", Chat: "https://api.moonshot.ai/v1", Anthropic: "https://api.moonshot.ai/anthropic", Catalog: "moonshotai", Website: "https://platform.kimi.ai", KeysURL: "https://platform.kimi.ai"},
+	}},
+	{ID: "apikeyfan", Name: "APIKEY.FAN", Chat: "https://api.apikey.fan/v1", Responses: "https://api.apikey.fan/v1", Anthropic: "https://api.apikey.fan", Website: "https://apikey.fan/", KeysURL: "https://apikey.fan/", Icon: "generic", Kind: KindRelay, Regions: []Region{
+		{ID: "main", Name: "Default", Chat: "https://api.apikey.fan/v1", Responses: "https://api.apikey.fan/v1", Anthropic: "https://api.apikey.fan"},
+		{ID: "slb", Name: "Direct", Chat: "https://slb.apikey.fan/v1", Responses: "https://slb.apikey.fan/v1", Anthropic: "https://slb.apikey.fan"},
+	}},
+	{ID: "wandapi", Name: "WandAPI", Chat: "https://api.wandapi.ai/v1", Responses: "https://api.wandapi.ai/v1", Anthropic: "https://api.wandapi.ai", Website: "https://wandapi.ai", KeysURL: "https://wandapi.ai", Icon: "generic", Kind: KindRelay},
+	{ID: "corecode", Name: "CoreCode", Chat: "https://corecode.live/v1", Responses: "https://corecode.live/v1", Anthropic: "https://corecode.live", Website: "https://corecode.live/", KeysURL: "https://corecode.live/keys", Icon: "generic", Kind: KindRelay, Searches: true},
+	{ID: "sidrune", Name: "Sidrune AI", Chat: "https://cn.sidrune.ai/v1", Responses: "https://cn.sidrune.ai/v1", Anthropic: "https://cn.sidrune.ai", Website: "https://cn.sidrune.ai/", KeysURL: "https://cn.sidrune.ai/register", Icon: "generic", Kind: KindRelay, SplitAccounts: true, Regions: []Region{
+		{ID: "cn", Name: "China", Chat: "https://cn.sidrune.ai/v1", Responses: "https://cn.sidrune.ai/v1", Anthropic: "https://cn.sidrune.ai", Website: "https://cn.sidrune.ai/", KeysURL: "https://cn.sidrune.ai/register"},
+		{ID: "global", Name: "Global", Chat: "https://global.sidrune.ai/v1", Responses: "https://global.sidrune.ai/v1", Anthropic: "https://global.sidrune.ai", Website: "https://global.sidrune.ai/", KeysURL: "https://global.sidrune.ai/register"},
+	}},
+	{ID: "fastai", Name: "FastAIToken", Chat: "https://www.fastaitoken.com/v1", Responses: "https://www.fastaitoken.com/v1", Anthropic: "https://www.fastaitoken.com", Website: "https://www.fastaitoken.com/register", KeysURL: "https://www.fastaitoken.com/register", Icon: "generic", Kind: KindRelay},
 }
 
-// PresetSearches is whether p, a key+URL provider, searches the web by
-// itself because its preset says so (PresetDef.Searches), at an address
-// of that preset's: one moved to another host by hand is the user's to
-// say. A partner's word holds while it is listed and after, as the
-// provider's other settings from it do (partnerPreset).
+func Preset(id string) *PresetDef {
+	for i := range savedPresets {
+		if savedPresets[i].ID == id {
+			return &savedPresets[i]
+		}
+	}
+	return builtinPreset(id)
+}
+
+func placeOf(r Region) string {
+	id, name := strings.ToLower(r.ID), strings.ToLower(strings.TrimSpace(r.Name))
+	switch {
+	case id == "cn" || id == "china" || name == "china" || name == "china mainland" || name == "mainland china":
+		return "china"
+	case id == "global" || id == "intl" || name == "global" || name == "international":
+		return "global"
+	}
+	return ""
+}
+
 func PresetSearches(p Provider) bool {
 	if p.Account != nil || p.IsPlugin() || p.Preset == "" {
 		return false
@@ -1127,8 +1134,6 @@ func PresetSearches(p Provider) bool {
 	return false
 }
 
-// builtinPreset is the preset of that id built into magpie, partners'
-// aside.
 func builtinPreset(id string) *PresetDef {
 	if a, ok := presetAliases[id]; ok {
 		id = a.preset

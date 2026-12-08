@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/xml"
 	"errors"
 	"fmt"
 	"image"
 	_ "image/jpeg"
 	"image/png"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -19,7 +21,6 @@ import (
 	xdraw "golang.org/x/image/draw"
 	_ "golang.org/x/image/webp"
 
-	"github.com/yetone/magpie/internal/artifact"
 	"github.com/yetone/magpie/internal/lazyre"
 	"github.com/yetone/magpie/internal/settings"
 )
@@ -78,7 +79,7 @@ func ServerIconFile(name string) (path, ctype string) {
 // extension. A PNG, JPEG or WebP is decoded and written again as a PNG no
 // longer than serverIconSide on a side, so nothing in the file but its
 // pixels is kept. An SVG is cleaned of all that runs or reaches out
-// (artifact.SanitizeSVG). Anything else is refused.
+// (sanitizeSVG). Anything else is refused.
 func ownIconPicture(b []byte) ([]byte, string, error) {
 	if len(b) == 0 {
 		return nil, "", errors.New("the picture is empty")
@@ -94,7 +95,7 @@ func ownIconPicture(b []byte) ([]byte, string, error) {
 		if len(b) > maxServerIconSVG {
 			return nil, "", fmt.Errorf("the SVG is over %d KB; pick a smaller one", maxServerIconSVG>>10)
 		}
-		out, err := artifact.SanitizeSVG(b)
+		out, err := sanitizeSVG(b)
 		if err != nil {
 			return nil, "", fmt.Errorf("the SVG can't be used: %w", err)
 		}
@@ -236,4 +237,121 @@ func pruneServerIcons(l *Library) {
 		}
 		os.Remove(filepath.Join(ServerIconDir(), n))
 	}
+}
+
+func sanitizeSVG(body []byte) ([]byte, error) {
+	d := xml.NewDecoder(bytes.NewReader(body))
+	d.Strict = true
+	d.Entity = xml.HTMLEntity
+	var out bytes.Buffer
+	var open []string
+	skip := 0
+	roots := 0
+	for {
+		tok, err := d.RawToken()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return nil, fmt.Errorf("the SVG isn't well-formed XML: %w", err)
+		}
+		switch t := tok.(type) {
+		case xml.StartElement:
+			if skip > 0 {
+				skip++
+				continue
+			}
+			if len(open) == 0 {
+				roots++
+				if roots > 1 || !strings.EqualFold(t.Name.Local, "svg") {
+					return nil, errors.New("an SVG asset is one <svg> document")
+				}
+			}
+			if svgDropped(t.Name.Local) {
+				skip = 1
+				continue
+			}
+			name := svgName(t.Name)
+			out.WriteString("<" + name)
+			for _, a := range t.Attr {
+				if svgAttrDropped(t.Name.Local, a) {
+					continue
+				}
+				out.WriteString(" " + svgName(a.Name) + `="`)
+				xml.EscapeText(&out, []byte(a.Value))
+				out.WriteString(`"`)
+			}
+			out.WriteString(">")
+			open = append(open, name)
+		case xml.EndElement:
+			if skip > 0 {
+				skip--
+				continue
+			}
+			name := svgName(t.Name)
+			if len(open) == 0 || open[len(open)-1] != name {
+				return nil, fmt.Errorf("the SVG's </%s> closes nothing open", name)
+			}
+			open = open[:len(open)-1]
+			out.WriteString("</" + name + ">")
+		case xml.CharData:
+			if skip > 0 || len(open) == 0 {
+				continue
+			}
+			xml.EscapeText(&out, t)
+		}
+	}
+	if roots == 0 {
+		return nil, errors.New("an SVG asset is one <svg> document")
+	}
+	if len(open) > 0 || skip > 0 {
+		return nil, errors.New("the SVG ends with elements still open")
+	}
+	return out.Bytes(), nil
+}
+
+func svgName(n xml.Name) string {
+	if n.Space == "" {
+		return n.Local
+	}
+	return n.Space + ":" + n.Local
+}
+
+var svgDroppedNames = []string{"script", "foreignobject", "style", "link", "animate", "animatemotion", "animatetransform", "animatecolor", "set", "discard", "iframe", "embed", "object", "audio", "video", "handler", "listener", "meta", "base"}
+
+func svgDropped(local string) bool {
+	l := strings.ToLower(local)
+	for _, n := range svgDroppedNames {
+		if l == n {
+			return true
+		}
+	}
+	return false
+}
+func svgAttrDropped(elem string, a xml.Attr) bool {
+	l := strings.ToLower(a.Name.Local)
+	if strings.HasPrefix(l, "on") {
+		return true
+	}
+	v := strings.ToLower(strings.Map(func(r rune) rune {
+		if r <= ' ' || r == 0x7f {
+			return -1
+		}
+		return r
+	}, a.Value))
+	if strings.Contains(v, "javascript:") || strings.Contains(v, "vbscript:") {
+		return true
+	}
+	if l == "href" || l == "src" {
+		if strings.HasPrefix(v, "data:") {
+			return true
+		}
+		if strings.EqualFold(elem, "use") && !strings.HasPrefix(v, "#") {
+			return true
+		}
+	}
+	if strings.Contains(v, "url(data:") || strings.Contains(v, "url('data:") || strings.Contains(v, `url("data:`) {
+		return true
+	}
+	return false
 }

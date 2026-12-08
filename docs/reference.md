@@ -909,13 +909,12 @@ of them, by the route the request is sent to before anything is read or
 sent upstream (`keySurfaceGuard`): chat completions, responses (its
 WebSocket too), messages and count_tokens, embeddings, rerank, images,
 audio, video, realtime, `/v1/decisions` and `/v1/systemone`, Gemini's,
-Ollama's and Codex's routes, a vendor's own API, the chat page, an
-artifact page's model, speech, dictation and send-to-agent calls, every
+Ollama's and Codex's routes, a vendor's own API, the chat page, every
 model list, the quotas, the accounts and routing behind them. The answer
 is a 403 with `gateway_key_mcp_only`. A key for models only is refused
 every MCP route the same way, with `gateway_key_no_mcp`: the hub,
 `/mcp/<name>`, `/mcp/run/<name>`, magpie's own servers,
-`/v1/magpie/mcp` and an artifact page's MCP calls (before, it reached them and was given no tool). A key
+`/v1/magpie/mcp` (before, it reached them and was given no tool). A key
 issued under either is held to the same. From another computer, a key for
 MCP servers only is given the Library's servers that run as programs on
 this computer, as a key with every model is: its MCP list, not a model
@@ -4213,8 +4212,7 @@ magpie only sees the container's own address (Docker's 172.17.x), so set
 `-e MAGPIE_PUBLIC_URL=http://<the host's or NAS's address>:3425` (the port
 published on the host) for the address it shows and prints to be the one
 other machines use; behind a reverse proxy, set it to that external base URL
-as the browser opens it, `https://<name>[:<port>][/<path>]` (artifacts'
-links and the page's printed link keep its scheme, port and path, #8014),
+as the browser opens it, `https://<name>[:<port>][/<path>]` (the page's printed link keeps its scheme, port and path, #8014),
 and follow the [authentication requirements above](#connecting-anything-else),
 especially when the proxy reaches magpie over loopback.
 Other containers on the same host reach the gateway at the host's Docker
@@ -5209,8 +5207,6 @@ In `~/.cache/magpie`:
 - `models.json` — models.dev catalog (OpenCode's cache at
   `~/.cache/opencode/models.json` is used when present)
 - `models/<provider>.json` — model lists fetched from vendors
-- `partner-counts.json` — partner counts not yet sent (at most
-  14 days)
 
 `XDG_CONFIG_HOME` and `XDG_CACHE_HOME` are respected.
 
@@ -5237,14 +5233,6 @@ and models to look after first, by magpie's own ids only:
   fine-tune) is only `<provider>/other`; one on a provider of your own is
   only `custom`, a routing group only `group`;
 - how many of each, and how many routing groups you have.
-- for each partner (a sponsor listed first in the add sheet, or in the
-  Plugins page's Discover), by its id, how many times a day it was shown,
-  its row was opened, its key page was opened and a provider was added
-  from it or its plugin installed (at most 20 of each, 5 adds), with where
-  it is listed (`slot`: `providers` or `plugins`), and how many times a
-  day the Plugins page was opened (at most 20), kept in
-  `~/.cache/magpie/partner-counts.json` for at most 14 days and sent the
-  day after as `magpie partner` and `magpie page` events;
 - to usemagpie.ai, not PostHog, which of the plugins Discover lists are
   installed and on (npm names, or `github:owner/repo` for a repository
   tagged `magpie-plugin`; never a folder, a private repository or an
@@ -5286,17 +5274,6 @@ Settings → Privacy → Count me as a user, or with `DO_NOT_TRACK=1` or
 [internal/stats](../internal/stats/stats.go). Deleting `install-id` makes a
 new one at the next send. The [Privacy page](https://usemagpie.ai/docs/privacy)
 shows a whole batch and everything else magpie sends by itself.
-
-Partners are also counted where usemagpie.ai sees them, whatever these
-settings say, as any website sees its visits. The partner list
-(`/api/partners`) gives each partner's website and key page as a
-`https://usemagpie.ai/go/<id>/site|keys[/<region>]` link, which sends a
-`magpie partner go` event (the partner, which link, the region, where it
-is listed, and the country Cloudflare gives) before sending the browser on; and one in ten
-fetches of the list sends a `magpie partners fetch` event with weight 10
-and the country, while a partner is listed. Each event has an id of its
-own: no install id, address or account goes with it. The code is
-[site/worker.js](../site/worker.js).
 
 A plugin's, an import link's and the library's icons sit on hosts their
 authors picked. magpie fetches each through

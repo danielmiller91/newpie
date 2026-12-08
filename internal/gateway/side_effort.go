@@ -126,15 +126,6 @@ func replyRoom(usual int, effort string) int {
 // levels, "" when none is picked or its levels aren't known.
 func SideEffort(model, want string) string { return sideEffort(model, want) }
 
-// WithSideEffort is an Anthropic Messages request magpie makes on its own
-// with model (an artifact page's sample) asked to reason at want, fitted
-// to the model's levels, with room above the reply's usual limit to think
-// in whatever API the model is reached on: the page's call has no second
-// try behind it, so the room stays where it was.
-func WithSideEffort(body []byte, model, want string) []byte {
-	return withSideEffort(provider.Anthropic, body, model, sideEffort(model, want), true)
-}
-
 // WithSideEffortIn is a request magpie makes on its own with model, in
 // proto's API (Chat, Responses or Anthropic: AskProtocol), asked to reason
 // at want, fitted to the model's levels as SideEffort fits it, as a

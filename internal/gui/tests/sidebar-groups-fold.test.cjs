@@ -235,7 +235,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
 
     await t.test("the reader's own order shows every page; the home order folds again, in the reader's language", async () => {
       const kept = { folded: ["models"], posts: [] };
-      const order = ["providers", "agents", "sessions", "library", "artifacts", "routing", "groups", "gateway", "usage", "masking", "plugins"];
+      const order = ["providers", "agents", "sessions", "library", "routing", "groups", "gateway", "usage", "masking", "plugins"];
       const { context, page, errors } = await opened(browser, "zh", kept);
       await head(page, "models").waitFor();
       await page.evaluate((o) => { localStorage.setItem("magpie.navOrder", JSON.stringify(o)); }, order);

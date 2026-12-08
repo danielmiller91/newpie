@@ -295,7 +295,6 @@ func TestWSLMagpieImage(t *testing.T) {
 	}
 }
 
-// magpie's other built-in MCP servers (search, artifacts, browser, vision,
 // memory, sessions) run through WSL's interop by their distro binary path
 // too, keeping their own subcommand arguments without --wsl/--home (#7696).
 func TestWSLMagpieBuiltinServers(t *testing.T) {
@@ -321,7 +320,6 @@ func TestWSLMagpieBuiltinServers(t *testing.T) {
 		sub  string
 	}{
 		{"magpie-search", "search"},
-		{"magpie-artifacts", "artifacts"},
 		{"magpie-browser", "browser"},
 		{"magpie-vision", "vision"},
 		{"magpie-memory", "memory"},
@@ -349,10 +347,8 @@ func TestWSLMagpieBuiltinServers(t *testing.T) {
 	codex := read(t, filepath.Join(h, ".codex/config.toml"))
 	for _, want := range []string{
 		"[mcp_servers.magpie-search]",
-		"[mcp_servers.magpie-artifacts]",
 		`command = "/mnt/d/tools/Magpie/magpie-windows-amd64.exe"`,
 		`args = ["mcp", "search"]`,
-		`args = ["mcp", "artifacts"]`,
 		`WSLENV = "MAGPIE_GATEWAY"`,
 	} {
 		if !strings.Contains(codex, want) {
@@ -363,7 +359,7 @@ func TestWSLMagpieBuiltinServers(t *testing.T) {
 		t.Errorf("non-image built-in server unexpectedly got --wsl/--home:\n%s", codex)
 	}
 	claude := read(t, filepath.Join(h, ".claude.json"))
-	if !strings.Contains(claude, `"/mnt/d/tools/Magpie/magpie-windows-amd64.exe"`) || !strings.Contains(claude, `"magpie-artifacts"`) {
+	if !strings.Contains(claude, `"/mnt/d/tools/Magpie/magpie-windows-amd64.exe"`) || !strings.Contains(claude, `"magpie-search"`) {
 		t.Errorf("claude@wsl .claude.json missing translated built-in servers:\n%s", claude)
 	}
 	if probed != 1 {

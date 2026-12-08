@@ -22,7 +22,7 @@ const clients = [
   { id: "kimi-code-desktop", name: "Kimi Code Desktop", icon: "kimi-code-desktop" },
   { id: "workbuddy", name: "WorkBuddy", icon: "workbuddy-color" },
   { id: "kettu", name: "Kettu", icon: "kettu-color" },
-  { id: "lobehub", name: "LobeHub", icon: "lobehub-color" },
+  { id: "lobehub", name: "LobeHub", icon: "generic" },
   { id: "infinitary", name: "Infinitary", icon: "infinitary-color" },
   { id: "proval", name: "Proval", icon: "proval-color" },
 ];
@@ -92,7 +92,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const r = rows.find((x) => x.title.startsWith(c.name + " · "));
         assert(r, `${c.name}: ${JSON.stringify(rows)}`);
         assert.equal(r.icon, c.icon, JSON.stringify(r));
-        assert(!r.generic, JSON.stringify(r));
+        assert.equal(r.generic, c.icon === "generic", JSON.stringify(r));
       }
       // its own logo, the PNG, drawn
       const desk = rows.find((x) => x.title.startsWith("Kimi Code Desktop · "));
@@ -101,9 +101,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       const kettu = rows.find((x) => x.title.startsWith("Kettu · "));
       assert.equal(kettu.src, "icons/kettu-color.svg", JSON.stringify(kettu));
       assert(kettu.loaded, JSON.stringify(kettu));
-      const lobe = rows.find((x) => x.title.startsWith("LobeHub · "));
-      assert.equal(lobe.src, "icons/lobehub-color.svg", JSON.stringify(lobe));
-      assert(lobe.loaded, JSON.stringify(lobe));
       // known by its key alone (#8465)
       const inf = rows.find((x) => x.title.startsWith("Infinitary · "));
       assert.equal(inf.src, "icons/infinitary-color.svg", JSON.stringify(inf));

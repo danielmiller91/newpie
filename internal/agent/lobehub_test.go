@@ -23,7 +23,7 @@ func TestLobeHubIsNamed(t *testing.T) {
 		}
 	}
 	if !slices.ContainsFunc(Clients(), func(a *Agent) bool {
-		return a.ID == "lobehub" && a.Name == "LobeHub" && a.Icon == "lobehub-color"
+		return a.ID == "lobehub" && a.Name == "LobeHub" && a.Icon == "generic"
 	}) {
 		t.Error("LobeHub isn't a client the Usage and Routing views draw")
 	}

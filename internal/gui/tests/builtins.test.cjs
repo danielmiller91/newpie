@@ -116,13 +116,9 @@ function server(lang, posts, broken) {
 // the pages' tabs shown, the page shown
 const tabs = (page) => page.evaluate(() => [...document.querySelectorAll("#nav button[data-view]")].filter((b) => !b.hidden && b.offsetParent && getComputedStyle(b).display !== "none").map((b) => b.dataset.view));
 const viewShown = (page) => page.evaluate(() => [...document.querySelectorAll("main.view")].filter((v) => !v.hidden).map((v) => v.id));
-// the tabs with Sessions and Library (and its Artifacts) off, the preset's masking on
-// (Routing groups and Artifacts have a tab of their own in the
-// sidebar only, from 1024 points; under it their parent pages lead to them)
 const KEPT = ["agents", "providers", "routing", "gateway", "usage", "masking", "plugins"];
 const keptAt = (width) => (width >= 1024 ? KEPT.flatMap((k) => (k === "routing" ? [k, "groups"] : [k])) : KEPT);
-// with Library on: Artifacts beside it in the sidebar only (VIOLETee0, #7752)
-const libraryAt = (width) => ["agents", "library", ...(width >= 1024 ? ["artifacts"] : []), ...keptAt(width).slice(1)];
+const libraryAt = (width) => ["agents", "library", ...keptAt(width).slice(1)];
 const rowsOf = (page) => page.evaluate(() => [...document.querySelectorAll("#builtinList .feat-row")].map((r) => {
   const b = r.querySelector('[role="switch"]');
   return { id: r.dataset.id, name: r.querySelector(".name").textContent, on: b.getAttribute("aria-checked"), disabled: b.disabled, why: r.querySelector(".feat-why")?.textContent || "" };

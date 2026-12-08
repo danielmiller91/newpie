@@ -842,7 +842,7 @@ var almaOS = runtime.GOOS
 func alma() *Agent {
 	dir := almaDir(almaOS)
 	a := &Agent{
-		ID: "alma", Name: "Alma", Icon: "alma",
+		ID: "alma", Name: "Alma", Icon: "generic",
 		UA:  []string{"alma"},
 		Dir: dir, Path: almaAPI,
 		Unwire: func() error {
