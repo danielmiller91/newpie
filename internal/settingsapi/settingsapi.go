@@ -567,8 +567,6 @@ func Merge(body []byte, cur settings.Settings, web bool) (settings.Settings, err
 	in.DesktopIsolatedClaudeChosen = cur.DesktopIsolatedClaudeChosen
 	// and the Get started card put away, from the card itself
 	in.GuideHidden = cur.GuideHidden
-	// and the tray panel's newest artifacts hidden, from the section itself
-	in.PanelArtHidden = cur.PanelArtHidden
 	// and what the user uses magpie for, picked in its own sheet (usefor)
 	in.UseFor, in.UseForChosen, in.UseForShown, in.UseForHintOff, in.UseForLeft = cur.UseFor, cur.UseForChosen, cur.UseForShown, cur.UseForHintOff, cur.UseForLeft
 

@@ -1166,7 +1166,7 @@ func alma() *Agent {
 // says it has been opened, so there is something to keep current.
 func almaAgent(s *almaSide, dir string, there func() bool) *Agent {
 	a := &Agent{
-		ID: s.id, Name: "Alma", Icon: "alma",
+		ID: s.id, Name: "Alma", Icon: "generic",
 		Dir: dir,
 		Unwire: func() error {
 			if prefixed(s.get()) {

@@ -204,16 +204,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
           await page.locator("#addSheet").waitFor({ state: "hidden" });
           await page.locator("#pvQ").fill("");
 
-          // A new partner's dot shows on the filled accent button in its text color
-          const dot = await page.locator("#addProvider").evaluate((b) => {
-            b.classList.add("has-new");
-            const a = getComputedStyle(b, "::after"), st = getComputedStyle(b);
-            const out = { content: a.content, dot: a.backgroundColor, ground: st.backgroundColor, words: st.color };
-            b.classList.remove("has-new");
-            return out;
-          });
-          assert(dot.content !== "none" && dot.dot !== dot.ground && dot.dot === dot.words, "partner dot visible on accent button: " + JSON.stringify(dot));
-
           // Removing the last remaining provider transitions cleanly to first-use Add mode (no blank screen)
           listRef.list = make(1);
           await page.evaluate(() => loadProviders());

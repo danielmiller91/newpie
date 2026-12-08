@@ -20,7 +20,7 @@ const assets = process.env.MAGPIE_ASSETS ? path.resolve(process.env.MAGPIE_ASSET
 const langs = process.env.LANGS ? process.env.LANGS.split(",") : ["en", "zh", "zh-TW", "ja", "de", "ko"];
 
 // usefor.go's pages by pick, and those every pick has
-const PAGES = { own: ["sessions", "library", "artifacts"], sub: [], pool: ["usage"], route: ["routing", "groups"], usage: ["usage"], mask: ["masking"], share: ["gateway"] };
+const PAGES = { own: ["sessions", "library"], sub: [], pool: ["usage"], route: ["routing", "groups"], usage: ["usage"], mask: ["masking"], share: ["gateway"] };
 const SOME = Object.values(PAGES).flat();
 const hiddenOf = (w) => {
   if (!w.chosen || w.goals.includes("all")) return [];
@@ -98,7 +98,7 @@ async function opened(browser, lang, w, { width = 1200, at = "/", ask } = {}) {
 
 // the built-in pages the sidebar shows
 const inNav = (page) => page.evaluate(() => [...document.querySelectorAll("#nav > button[data-view]")].filter((b) => !b.hidden && getComputedStyle(b).display !== "none" && !b.dataset.view.startsWith("plugin-")).map((b) => b.dataset.view));
-const ALL = ["agents", "sessions", "library", "artifacts", "providers", "routing", "groups", "gateway", "usage", "masking", "plugins"];
+const ALL = ["agents", "sessions", "library", "providers", "routing", "groups", "gateway", "usage", "masking", "plugins"];
 const goalsOn = (page) => page.locator(".uf-goal.on").evaluateAll((bs) => bs.map((b) => b.dataset.goal));
 
 // The sheet borrows .editor's framed dialog, so its body must stay one
@@ -200,7 +200,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       await page.locator(".uf-sheet").waitFor({ state: "detached" });
       assert.deepEqual(posts, [["/api/usefor", { goals: ["own", "sub", "mask"] }]]);
       await page.waitForFunction(() => !document.querySelector('#nav button[data-view="routing"]').offsetParent);
-      assert.deepEqual(await inNav(page), ["agents", "sessions", "library", "artifacts", "providers", "masking", "plugins"]);
+      assert.deepEqual(await inNav(page), ["agents", "sessions", "library", "providers", "masking", "plugins"]);
 
       // the rest under More features, folded, a click from each page
       const more = page.locator(".uf-more");
@@ -228,7 +228,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       // a reload keeps it all, from the first paint, and asks nothing
       await page.reload();
       await page.locator(".uf-more").waitFor();
-      assert.deepEqual(await inNav(page), ["agents", "sessions", "library", "artifacts", "providers", "usage", "masking", "plugins"]);
+      assert.deepEqual(await inNav(page), ["agents", "sessions", "library", "providers", "usage", "masking", "plugins"]);
       await page.waitForTimeout(400);
       assert.equal(await page.locator(".uf-sheet").count(), 0);
 
@@ -410,7 +410,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       assert.equal(await page.evaluate(() => document.body.classList.contains("side-nav")), false);
       // the strip's own pages, less those the picks leave out
       const strip = await inNav(page);
-      for (const v of ["sessions", "library", "artifacts", "usage", "masking", "gateway"]) assert.ok(!strip.includes(v), v + " in " + strip);
+      for (const v of ["sessions", "library", "usage", "masking", "gateway"]) assert.ok(!strip.includes(v), v + " in " + strip);
       assert.ok(strip.includes("agents") && strip.includes("routing"), JSON.stringify(strip));
       assert.equal(await page.locator(".uf-more").count(), 0, "More is the sidebar's");
       assert.deepEqual(errors, []);
@@ -419,7 +419,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
       ({ context, page, errors } = await opened(browser, "en", w, { width: 380, at: "/?mode=panel" }));
       await page.locator('#ptabs button[data-ptab="agents"]').waitFor();
       const tabs = await page.locator("#ptabs button").evaluateAll((bs) => bs.filter((b) => getComputedStyle(b).display !== "none").map((b) => b.dataset.ptab));
-      assert.ok(!tabs.includes("art") && !tabs.includes("stats"), JSON.stringify(tabs));
+      assert.ok(!tabs.includes("stats"), JSON.stringify(tabs));
       assert.ok(tabs.includes("routing"), JSON.stringify(tabs));
       assert.equal(await page.locator(".uf-sheet, .uf-hint").count(), 0);
       assert.deepEqual(errors, []);

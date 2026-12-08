@@ -124,9 +124,6 @@ func StartWeb(addr, version string) (*Web, error) {
 	}
 	w := &Web{Addr: ln.Addr().String(), key: key, quit: make(chan struct{})}
 	host, port, _ := net.SplitHostPort(w.Addr)
-	// artifacts' links name the page's address when it has a public one
-	// (#7665)
-	gateway.SetArtifactsAt(ArtifactsAt())
 	if ip := net.ParseIP(host); ip == nil || ip.IsUnspecified() {
 		host = "127.0.0.1"
 	}
@@ -204,7 +201,6 @@ func (w *Web) Close() {
 		w.srv.Close()
 		close(pageDone)
 	}
-	gateway.SetArtifactsAt("")
 	// The gateway keeps idle Claude sessions as it ends. Wait for that
 	// before returning or replacing this process, or the next turn has
 	// to replay the whole conversation instead of resuming its session.
@@ -619,26 +615,7 @@ func LANAddrs() []string {
 // routes, judged by the gateway (onePort) and never by box, and the page
 // and its API behind the allow list and the key, or box's sign-in.
 func webServed(port, key, where string, box boxSignIn, page http.Handler) http.Handler {
-	return closesWhenDraining(onePort(webSignedIn("magpie_web_"+port, key, box), gateway.AllowGuard(gateway.ClientCertGuard(webHandler(port, key, where, box, page)))))
-}
-
-// webSignedIn: a request carries the page's sign-in as webGuard takes it,
-// a cookie (named cookie) that holds key, or box's sign-in. onePort asks
-// it only to choose where a tab opening an artifact goes; webGuard judges
-// the request again there.
-func webSignedIn(cookie, key string, box boxSignIn) func(*http.Request) bool {
-	return func(r *http.Request) bool {
-		for _, c := range r.CookiesNamed(cookie) {
-			if subtle.ConstantTimeCompare([]byte(c.Value), []byte(key)) == 1 {
-				return true
-			}
-		}
-		if box != nil {
-			why, _ := box(r)
-			return why == ""
-		}
-		return false
-	}
+	return closesWhenDraining(onePort(gateway.AllowGuard(gateway.ClientCertGuard(webHandler(port, key, where, box, page)))))
 }
 
 // closesWhenDraining has each reply the page port gives while this
@@ -658,7 +635,7 @@ func closesWhenDraining(h http.Handler) http.Handler {
 // webHandler is what `magpie web` on port serves: the page and its API
 // behind the key, or box's sign-in, compressed for the browser.
 func webHandler(port, key, where string, box boxSignIn, page http.Handler) http.Handler {
-	return webCompressed(webArtifactPages(webGuard("magpie_web_"+port, key, where, box, webArtifactLinks(webOwnPage(page)))))
+	return webCompressed(webGuard("magpie_web_"+port, key, where, box, webOwnPage(page)))
 }
 
 // webOwnPage turns away a request for /api that another page sent with
@@ -817,17 +794,10 @@ func ownWeb(w Windows) bool { _, ok := w.(webHost); return ok }
 // proxy or a forward, and a raw TCP forward or a proxy that adds no
 // forwarding header arrives from loopback looking like an agent here
 // (reported privately by Coffemon). Agents here use the gateway's own
-// port. Everything else (the page, its /api/*) stays behind the page's
-// allow list and key. So does an artifact's address (/a/<ref>/) while
-// magpie isn't on the network, where the gateway opens it to no other
-// computer: the browser signed in to the page opens it there
-// (webArtifactLinks, #7665). On the network (the Docker image), a tab
-// signed in to the page (signedIn) opens it there too, with its runtime
-// (webArtifactPages); one with the link alone reads the gateway's shared
-// copy.
-func onePort(signedIn func(*http.Request) bool, page http.Handler) http.Handler {
+// port.
+func onePort(page http.Handler) http.Handler {
 	return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
-		if !gateway.ClientPath(r.URL.Path) || strings.HasPrefix(r.URL.Path, gateway.ArtifactPagePath) && (!gateway.ArtifactsOpenAway() || webArtifactTab(r) && signedIn(r)) {
+		if !gateway.ClientPath(r.URL.Path) {
 			page.ServeHTTP(rw, r)
 			return
 		}
@@ -878,4 +848,19 @@ func loopbackPeer(addr string) bool {
 	h, _, err := net.SplitHostPort(addr)
 	ip := net.ParseIP(h)
 	return err == nil && ip != nil && ip.IsLoopback()
+}
+
+func WebURL() string {
+	v := strings.TrimSpace(os.Getenv("MAGPIE_WEB_URL"))
+	if v == "" {
+		return ""
+	}
+	if !strings.Contains(v, "://") {
+		v = "https://" + v
+	}
+	u, err := url.Parse(v)
+	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
+		return ""
+	}
+	return strings.TrimRight(u.String(), "/")
 }

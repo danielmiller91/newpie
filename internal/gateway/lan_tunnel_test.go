@@ -159,8 +159,7 @@ func TestTunnelsAnsweredWithTheKey(t *testing.T) {
 // Every guard past lanGuard asks the same keyedFrom: the gateway's own
 // routes answer a tunnel's request with the key once tunnels are taken
 // in, and keep those that are this computer's alone; callerGuard (the
-// handler as embedded) names the key; an artifact's page reads as it
-// does on the LAN.
+// handler as embedded) names the key.
 func TestTunnelsReachTheRoutes(t *testing.T) {
 	fresh(t)
 	t.Setenv("MAGPIE_ADDR", "")
@@ -200,12 +199,6 @@ func TestTunnelsReachTheRoutes(t *testing.T) {
 		t.Fatal("MCP through a tunnel without the key:", c)
 	}
 
-	// an artifact's page: as on the LAN, its id opens it read-only, not
-	// refused as this computer's alone
-	if _, body := call(h, "GET", ArtifactPagePath+"0123456789abcdef0123456789abcdef/", cf...); strings.Contains(body, "opens in a browser on this computer") {
-		t.Fatal("an artifact's page through a tunnel, tunnels on:", body)
-	}
-
 	// callerGuard, with no lanGuard before it, names the key
 	got := ""
 	g := callerGuard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { got = access.Caller(r.Context()).KeyID }))
@@ -227,8 +220,6 @@ func TestTunnelsReachTheRoutes(t *testing.T) {
 func TestRemoteKeyedOnlyThroughKeyedFrom(t *testing.T) {
 	allowed := map[string]string{
 		"keyedFrom":         "the decision itself",
-		"ArtifactsOpenAway": "magpie web's page port, which a tunnel isn't taken in through",
-		"artifactPublish":   "the tool's text naming magpie web's address",
 		"awakeState":        "whether anyone may call at any time (with tunnelsOn)",
 	}
 	files, err := filepath.Glob("*.go")

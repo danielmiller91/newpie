@@ -105,8 +105,6 @@ func TestBalancePathDollarInsideSum(t *testing.T) {
 // what the card shows, not the key's own total_available (-$4.28).
 func TestFoundNewAPIQueryNamesTheFieldRead(t *testing.T) {
 	probeSandbox(t)
-	restore := PartnersForTest([]Partner{{PresetDef: PresetDef{ID: "corecode-test", Kind: KindPartner}}})
-	t.Cleanup(restore)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/api/usage/token" && r.Header.Get("Authorization") == "Bearer sk-cc" {
 			w.Write([]byte(coreCodeDec11))
@@ -115,7 +113,7 @@ func TestFoundNewAPIQueryNamesTheFieldRead(t *testing.T) {
 		http.NotFound(w, r)
 	}))
 	defer srv.Close()
-	p := Provider{ID: "corecode", Name: "CoreCode", Preset: "corecode-test", Chat: srv.URL + "/v1", Key: "sk-cc"}
+	p := Provider{ID: "corecode", Name: "CoreCode", Preset: "yylx", Chat: srv.URL + "/v1", Key: "sk-cc"}
 	if err := Save(p); err != nil {
 		t.Fatal(err)
 	}

@@ -60,20 +60,6 @@ func init() {
 		}
 		return ""
 	}
-	// a comment sent to agy starts it as `magpie agy run` does: on
-	// magpie's gateway, with its settings and model
-	gateway.SendStart = func(id string) (env, args []string) {
-		a := Starter(id)
-		if a == nil {
-			return nil, nil
-		}
-		s := a.Start()
-		args = slices.Clone(s.Args)
-		if s.Flag != "" && s.Model != "" {
-			args = append(args, s.Flag, s.Model)
-		}
-		return s.Env, args
-	}
 	// a Copilot CLI signed in inside a running distro (#723)
 	provider.CopilotWSLDirs = copilotWSLDirs
 	// the Codex app's app-server is restarted when magpie becomes Codex's
@@ -314,14 +300,14 @@ var others = []*Agent{
 	// LobeHub reaches the gateway as a provider it was pointed at, with no
 	// config magpie sets up. Its User-Agent names it, `lobehub/<version>`;
 	// drawn with its logo on the Routing and Usage pages.
-	{ID: "lobehub", Name: "LobeHub", Icon: "lobehub-color", UA: []string{"lobehub"}},
+	{ID: "lobehub", Name: "LobeHub", Icon: "generic", UA: []string{"lobehub"}},
 	// FlowDown (wiki.qaq.flow) and Bob (com.hezongyidev.Bob) set no
 	// User-Agent of their own: FlowDown's sources have none, and Bob's
 	// requests go out through the system's networking, which names the
 	// app's executable first ("FlowDown/<build> CFNetwork/… Darwin/…").
 	// Icons are the apps' own App Store icons (#shannnnnks on X).
 	{ID: "flowdown", Name: "FlowDown", Icon: "flowdown-color", UA: []string{"flowdown"}},
-	{ID: "bob", Name: "Bob", Icon: "bob-color", UA: []string{"bob/"}},
+	{ID: "bob", Name: "Bob", Icon: "generic", UA: []string{"bob/"}},
 	// DimCode (dimcode.dev) says "DimCode/<version>", or "DimAgent/<version>"
 	// to a provider set to send its identity (npm's dimagent 0.5.29,
 	// resolveDimOAuthIdentityHeaders). It is arcships' own app, apart from
@@ -2707,7 +2693,7 @@ func crushAt(at place, path, data string) *Agent {
 	}
 	return &Agent{
 		Telemetry: crushTelemetry(at, path),
-		ID:        "crush", Name: "Crush", Icon: "crush", Bin: "crush", Dir: filepath.Dir(path), Path: path, Spelled: prefixed,
+		ID:        "crush", Name: "Crush", Icon: "generic", Bin: "crush", Dir: filepath.Dir(path), Path: path, Spelled: prefixed,
 		UA: []string{"crush"},
 		Check: func() string {
 			large, _ := pick("models.large.provider")

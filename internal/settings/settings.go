@@ -1436,11 +1436,6 @@ type Settings struct {
 	// (wangye1644294 on X) before finishing it. Kept here, not in the
 	// page's storage, so the panel, the window and a reload agree.
 	GuideHidden bool `json:"guideHidden,omitempty"`
-	// PanelArtHidden: the user turned off the tray panel's Artifacts tab,
-	// its newest artifacts, from the tab's own menu (Phoen1xCode on
-	// Discord); Settings › General brings it back. Shown by default
-	// (@WJaunita45604 on X asked for them).
-	PanelArtHidden bool `json:"panelArtHidden,omitempty"`
 	// UseFor is what the user picked in "What do you want to do with
 	// magpie?" (usefor.go): the sidebar shows the pages those need, and
 	// the rest wait under More. "all" shows every page. It changes which

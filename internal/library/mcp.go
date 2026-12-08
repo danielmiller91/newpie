@@ -287,13 +287,6 @@ func (s *Server) same(o *Server) bool {
 		maps.Equal(s.Env, o.Env) && s.URL == o.URL && maps.Equal(s.Headers, o.Headers) && s.about == o.about
 }
 
-// piDirect are the tools of s Pi is told to declare to its model as it
-// does a built-in tool (toolExposure "direct", docs/mcp.md "Control tool
-// exposure"), not behind codemode, whose prompt has a line for the
-// server alone: told only that line, a Pi asked to draw an architecture
-// used a skill of its own and never Magpie Artifacts (owner, 11-24).
-// They are written while the entry has neither exposure nor toolExposure:
-// either is the user's, and stays as they wrote it (merged, behind).
 func piDirect(s *Server) []string {
 	if s.Name == HubEntry {
 		return s.direct
@@ -301,15 +294,8 @@ func piDirect(s *Server) []string {
 	return ownDirect(s)
 }
 
-// ownDirect are the tools of magpie's own server s that are declared
-// whole, never behind an agent's tool search: Artifacts' (artifactsDirect)
-// and memory_search, which agents with their tools deferred never called
-// (af3g453f on X: 304 memories in a week, no search).
 func ownDirect(s *Server) []string {
-	switch serverKey(s) {
-	case artifactsKey:
-		return artifactsDirect
-	case memoryKey:
+	if serverKey(s) == memoryKey {
 		return memoryDirect
 	}
 	return nil
@@ -324,7 +310,7 @@ var memoryDirect = []string{"memory_search"}
 
 // piDirectBefore is whether old's toolExposure is one magpie wrote
 // before piDirect(s) grew: some of its tools, each "direct", and nothing
-// else (v0.1.4756 wrote publish_artifact alone). Anything else in it is
+// else. Anything else in it is
 // the user's.
 func piDirectBefore(s *Server, old map[string]any) bool {
 	if _, ok := old["exposure"]; ok {

@@ -20,7 +20,7 @@ import (
 // useForGoals are the picks, by id, and the pages each adds; "sub" (a
 // subscription already paid for) adds none, only a step to Get started
 var useForGoals = map[string][]string{
-	"own":   {"sessions", "library", "artifacts"},
+	"own":   {"sessions", "library"},
 	"sub":   nil,
 	"pool":  {"usage"},
 	"route": {"routing", "groups"},
@@ -33,12 +33,12 @@ var useForGoals = map[string][]string{
 const useForAll = "all"
 
 // useForPages are the pages a pick can leave out, in the sidebar's order
-var useForPages = []string{"sessions", "library", "artifacts", "routing", "groups", "gateway", "usage", "masking"}
+var useForPages = []string{"sessions", "library", "routing", "groups", "gateway", "usage", "masking"}
 
 // useForKeeps are the pages a built-in in use keeps in the sidebar, by
 // the built-in's id: what the user made with it is seen and changed there
 var useForKeeps = map[string][]string{
-	"library":  {"library", "artifacts"},
+	"library":  {"library"},
 	"sessions": {"sessions"},
 	"routing":  {"routing", "groups"},
 	"groups":   {"routing", "groups"},
