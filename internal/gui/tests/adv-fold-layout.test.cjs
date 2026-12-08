@@ -1,14 +1,4 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
-// Every Advanced fold is laid out as one (the owner, 11-27: 「这个布局对吗？
-// 彻底避免这种垃圾布局。从根上避免这种垃圾布局再次出现。」). billion-context's
-// fold had the Library toolbar's .lib-more class, an inline-flex row, so
-// its summary sat vertically centred at the left and its content, indented
-// 15px more, in a narrower column beside it. Now every fold is made by
-// advFold (adv-fold-builder checks that) and measured here, opened, on the
-// Settings tabs and Library's billion-context, Memory, subagent editor
-// and rule editor: a block, its summary above what it folds, and on a
-// page its content as wide as the card beside it, edge for edge. Both
-// engines, every language, a wide and a narrow window.
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { chromium, webkit } = require("playwright");
@@ -91,8 +81,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
             await page.locator(ready).first().waitFor({ timeout: 30000 });
             await page.evaluate(() => document.fonts.ready);
           };
-          await libTab("bili", "#view-library .lib-bili-set");
-          await check("library › billion-context", "#view-library");
           await libTab("memory", "#view-library .lib-memmore");
           await check("library › memory", "#view-library");
           for (const [id, row, ed] of [["subagents", ".lib-subagent", ".lib-subagentedit"], ["rules", ".lib-rule", ".lib-ruleedit"]]) {
@@ -103,7 +91,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
             await check(`library › ${id} editor`, "#modal");
           }
 
-          for (const where of ["settings › usage", "settings › network", "library › billion-context", "library › memory", "library › subagents editor", "library › rules editor"]) {
+          for (const where of ["settings › usage", "settings › network", "library › memory", "library › subagents editor", "library › rules editor"]) {
             assert.ok(seen[where] >= 1, `no fold was found on ${where}`);
           }
           if (process.env.FOLDS_SEEN) console.log(lang, width, JSON.stringify(seen));

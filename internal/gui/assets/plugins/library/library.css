@@ -170,7 +170,6 @@ button.row.lib-hubfolded:hover { background: var(--pill); }
 /* the hub's mark: magpie's bird on the glyph's tile */
 .lib-glyph.lib-hubmark { color: var(--fg); }
 .lib-glyph.lib-hubmark svg { width: 17px; height: 17px; }
-.lib-rtk-logo .mask { width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
 .mk-icon.lib-logo { flex: none; width: 26px; height: 26px; border-radius: 7px; }
 .lib-editor .ehead .mk-icon.lib-logo { width: 24px; height: 24px; }
 
@@ -771,20 +770,8 @@ input.lib-setname:focus { border-color: var(--accent); box-shadow: 0 0 0 3px col
 .mk-reposheet .mk-repopicks .lib-probehead { padding: 0 6px; }
 .mk-reposheet .mk-repowait, .mk-reposheet .mk-repoerr { padding: 2px 6px; font-size: 11.5px; color: var(--muted); }
 .mk-reposheet .mk-sheethead .mk-ext { margin-left: auto; }
-.lib-rtk-gain { margin: 6px 12px 10px; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .lib-card > .lib-acts { padding: 0 12px 12px; }
-.lib-rtk-note { margin: 6px 12px 0; font-size: 12px; line-height: 1.5; color: var(--amber); }
-.lib-rtk-scope { opacity: .8; }
-.lib-rtk-err { color: var(--red); user-select: text; overflow-wrap: anywhere; }
-.lib-rtk-chart { margin: 0 12px 12px; padding: 10px 12px 8px; }
-.lib-rtk-chart .bars { height: 88px; }
-.lib-rtk-foot { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.lib-rtk-foot .grow { flex: 1; }
-.lib-rtk-key { display: inline-flex; align-items: center; gap: 5px; }
-.lib-rtk-key i { width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
-.lib-rtk-key i.in { opacity: .38; }
 .lib-cardhead button.text { height: 22px; font-size: 11.5px; }
-.lib-rtk-cmd { margin: -4px 12px 10px; font: var(--code-style, normal) var(--code-weight, 400) 11.5px var(--code-font, var(--code)); font-stretch: var(--code-stretch, 100%); color: var(--muted); user-select: text; }
 
 /* projects: a card each, its skills shown when it is opened */
 .lib-project { margin-bottom: 8px; }
@@ -1253,16 +1240,6 @@ input.lib-memq:focus, input.lib-memtags:focus, input.lib-memwhy:focus { border-c
 .lib-ag.profiles .cnt:empty { display: none; }
 .lib-ag.profiles.open { background: var(--pill); }
 
-/* billion-context.json's settings: the nudge step a small number field in
-   the row; under Advanced (advFold) a card as the one above, the
-   philosophy's row its name, words, note and Save at the card's padding */
-.lib-bili-set .lib-bili-growth { width: 96px; font: inherit; font-size: 12.5px; font-variant-numeric: tabular-nums; text-align: right; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--fg); }
-.lib-bili-set .lib-bili-growth:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.lib-bili-set .lib-bili-model { max-width: 40%; }
-.lib-bili-set .lib-bili-model > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lib-bili-phil { flex-direction: column; align-items: stretch; gap: 6px; }
-.lib-bili-phil .lib-rtk-note { margin: 0; }
-.lib-bili-phil .lib-acts { justify-content: flex-end; }
 /* the servers turned off, folded below the ones on, as Providers' */
 #view-library .lib-offhead .fold:disabled { cursor: default; opacity: 1; }
 .lib-rule > .who { flex-basis: 240px; }

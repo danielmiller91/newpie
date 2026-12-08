@@ -66,12 +66,6 @@ const libraryUsage = `magpie library                     what the library gives 
   magpie library project …           a project folder's own skills (Library › Projects): magpie library project help
   magpie library native              what plugins Codex and Claude Code and packages Pi installed themselves declare (read only; the agent loads them)
   magpie library native copy <server> [agent]   one of their MCP servers into the library, to give to other agents (not one that works only inside its agent)
-  magpie library rtk                 which agents run their shell commands through RTK (rtk-ai.app), to save tokens
-  magpie library rtk on|off <agent>  switch it (on with RTK's own installer; off works with RTK gone)
-  magpie library rtk install         install RTK (Homebrew, winget, or RTK's own script)
-  magpie library rtk install <distro>  install RTK in a WSL distro, for the agents there (RTK's own script, run there)
-  magpie library rtk upgrade         bring RTK up to its latest release, the way it was installed
-  magpie library rtk path            put RTK on the PATH the agents get, when it isn't (their hooks run it by name)
 `
 
 // libraryCmd is magpie library …: the instructions, MCP servers and skills
@@ -306,8 +300,6 @@ func libraryCmd(args []string) error {
 		}
 	case "native":
 		return libraryNativeCmd(rest)
-	case "rtk":
-		return rtkCmd(rest)
 	case "project", "projects":
 		return libraryProjectCmd(rest)
 	case "plugin", "plugins":
@@ -627,148 +619,6 @@ func libraryStatus() error {
 		}
 	}
 	fmt.Println(muted.Render("  kept in " + v.Dir + " · magpie library help"))
-	return nil
-}
-
-// rtkCmd is magpie library rtk …: RTK's hook in each agent.
-func rtkCmd(args []string) error {
-	var v *library.RTKView
-	switch {
-	case len(args) == 0:
-		v = library.ReadRTK()
-	case len(args) == 1 && args[0] == "install":
-		fmt.Println(muted.Render("installing rtk…"))
-		var err error
-		if v, err = library.InstallRTK(); err != nil {
-			return err
-		}
-	case len(args) == 2 && args[0] == "install":
-		fmt.Println(muted.Render("installing rtk in WSL " + args[1] + "…"))
-		var err error
-		if v, err = library.InstallRTKIn(args[1]); err != nil {
-			return err
-		}
-	case len(args) == 1 && args[0] == "path":
-		var err error
-		if v, err = library.PathRTK(); err != nil {
-			return err
-		}
-	case len(args) == 1 && args[0] == "upgrade":
-		fmt.Println(muted.Render("upgrading rtk…"))
-		var err error
-		if v, err = library.UpgradeRTK(); err != nil {
-			return err
-		}
-	case len(args) == 2 && (args[0] == "on" || args[0] == "off"):
-		id, err := library.RTKTakes(args[1])
-		if err != nil {
-			return err
-		}
-		if v, err = library.SetRTK(id, args[0] == "on"); err != nil {
-			return err
-		}
-	default:
-		return fmt.Errorf("usage:\n  %s", libraryUsage)
-	}
-	if v.Path == "" {
-		fmt.Println(amber.Render("!"), "rtk isn't installed —", v.URL)
-		if v.Install != "" {
-			fmt.Println(muted.Render("  magpie library rtk install runs: " + v.Install))
-		}
-	} else {
-		fmt.Println(bold.Render("RTK"), muted.Render(v.Version+" · "+v.Path))
-		v.CheckLatest()
-		switch {
-		case v.Note != "":
-			fmt.Println(amber.Render("  " + v.Note))
-		case v.Waiting != "":
-			fmt.Println(amber.Render("  RTK "+v.Latest+" is out · waiting for "+v.Waiting), muted.Render("— "+v.Waiting+" has "+v.WaitingHas+" so far, and usually has a release within a few days"))
-		case v.Latest != "" && v.Version != "" && library.RTKNewer(v.Latest, v.Version):
-			up := "update it the way it was installed"
-			switch {
-			case v.Upgrade != "":
-				up = "magpie library rtk upgrade runs: " + v.Upgrade
-			case v.NoUpgrade == "cargo":
-				up = "it was installed with cargo, but magpie can't find cargo: install Rust from https://rustup.rs, or run " + v.Manual
-			}
-			fmt.Println(amber.Render("  RTK "+v.Latest+" is out"), muted.Render("— "+up))
-		case len(args) == 1 && args[0] == "upgrade":
-			fmt.Println(green.Render("  up to date"))
-		}
-		if v.OffPath {
-			fmt.Println(amber.Render("  rtk isn't on your PATH"), muted.Render("— the agents' hooks run it by name, so RTK does nothing for them"))
-			switch {
-			case v.PathDir == "":
-				fmt.Println(muted.Render("  add " + filepath.Dir(v.Path) + " to PATH in your shell profile"))
-			case v.PathLink:
-				fmt.Println(muted.Render("  magpie library rtk path links it into " + v.PathDir))
-			default:
-				fmt.Println(muted.Render("  magpie library rtk path adds " + v.PathDir + " to your user PATH"))
-			}
-		}
-		switch g := v.Gain; {
-		case g != nil:
-			fmt.Printf("  %d tokens saved over %d commands (%.0f%% on average)\n", g.Saved, g.Commands, g.Pct)
-		case v.GainErr != "":
-			fmt.Println(amber.Render("  what rtk saved isn't known:"), muted.Render(v.GainErr))
-		}
-		switch v.CodexSandbox {
-		case "elevated":
-			fmt.Println(muted.Render("  Codex runs its commands in its Windows sandbox as its own account, so what RTK saves there isn't counted"))
-		case "unelevated":
-			fmt.Println(muted.Render("  Codex runs its commands in its Windows sandbox, which can't write RTK's history, so what RTK saves there isn't counted"))
-		}
-	}
-	// an agent in WSL runs its distro's rtk
-	wslRTK := map[string]library.RTKDistro{}
-	for _, d := range v.WSL {
-		wslRTK[d.Name] = d
-		switch {
-		case d.Asleep:
-			fmt.Println(muted.Render("  WSL " + d.Name + " isn't running: its agents are left as they are, and magpie doesn't start it"))
-		case d.Path == "" && d.Install != "":
-			fmt.Println(amber.Render("  rtk isn't installed in WSL "+d.Name), muted.Render("— magpie library rtk install "+d.Name+" runs there: "+d.Install))
-		case d.Path == "":
-			fmt.Println(amber.Render("  magpie couldn't look for rtk in WSL " + d.Name))
-		case d.OffPath:
-			fmt.Println(bold.Render("  WSL "+d.Name), muted.Render(d.Version+" · "+d.Path))
-			fmt.Println(amber.Render("  rtk isn't on the PATH of WSL "+d.Name+"'s shells"), muted.Render("— add "+d.Path[:strings.LastIndex(d.Path, "/")]+" to PATH in your shell profile there"))
-		default:
-			fmt.Println(bold.Render("  WSL "+d.Name), muted.Render(d.Version+" · "+d.Path))
-		}
-	}
-	for _, a := range v.Agents {
-		mark := muted.Render("off")
-		note := ""
-		if a.NoHook {
-			mark, note = muted.Render(" – "), muted.Render(" — "+a.Blocked)
-		}
-		path, offPath := v.Path, v.OffPath
-		if a.WSL != "" {
-			path, offPath = wslRTK[a.WSL].Path, wslRTK[a.WSL].OffPath
-		}
-		if a.Asleep {
-			mark, note = muted.Render(" ? "), muted.Render(" — WSL "+a.WSL+" isn't running")
-		}
-		if a.On {
-			mark = green.Render("on ")
-			if path == "" {
-				mark, note = amber.Render("on "), muted.Render(" — its hook calls rtk, which isn't installed: install it, or switch this off")
-			} else if offPath {
-				mark, note = amber.Render("on "), muted.Render(" — its hook can't find rtk on PATH, so it does nothing")
-			}
-		}
-		fmt.Println(" ", mark, a.Name+note)
-	}
-	if len(v.Agents) == 0 {
-		fmt.Println(" ", muted.Render("none of the agents here is one RTK has a hook for"))
-	}
-	if len(v.Restart) > 0 {
-		fmt.Println(muted.Render("  restart " + strings.Join(v.Restart, ", ") + " for it to take effect"))
-	}
-	if v.Backup != "" {
-		fmt.Println(muted.Render("  what was there before is kept in " + v.Backup))
-	}
 	return nil
 }
 

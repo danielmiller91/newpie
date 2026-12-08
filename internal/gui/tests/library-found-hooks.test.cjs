@@ -6,7 +6,7 @@
 // the library can't keep as written (two commands, a prompt hook) has
 // Bring in greyed, saying why, and can still be removed. Remove asks
 // first, says the file is copied to the backups, and posts
-// hooks/remove-found. RTK's own hooks are the RTK tab's and aren't listed.
+// hooks/remove-found.
 // With no hooks in the library the list is still there, under the empty
 // state. In en, zh, zh-TW, ja and de, at 440px wide: no sideways scroll.
 // No backend: the API is faked here.
@@ -27,7 +27,6 @@ const HOOK_AGENTS = [
 const FOUND = () => [
   { key: "k-say", agent: "claude", event: "Stop", commands: ["say done"], file: `${HOME}/.claude/settings.json`, hook: { name: "say", event: "turn-end", command: "say done", agents: ["claude"] } },
   { key: "k-two", agent: "codex", event: "PostToolUse", matcher: "Bash", commands: ["lint-a", "lint-b"], file: `${HOME}/.codex/hooks.json`, why: "several" },
-  { key: "k-rtk", agent: "claude", event: "PreToolUse", matcher: "Bash", commands: ["rtk hook claude"], file: `${HOME}/.claude/settings.json`, own: "rtk" },
 ];
 const lib = (state) => ({
   dir: `${HOME}/.magpie/library`, backups: `${HOME}/.magpie/backups`, home: HOME,
@@ -116,7 +115,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
 
         // the library has none: the found ones are listed under the empty state
         assert.equal(await page.locator("#view-library .lib-foundhookhead .label").textContent(), w("In your agents"));
-        assert.equal(await rows.count(), 2, "RTK's own hook isn't listed");
+        assert.equal(await rows.count(), 2);
         const say = rows.filter({ hasText: "say done" });
         assert.equal((await say.locator(".name").textContent()).trim(), "Stop");
         assert.equal((await say.locator(".lib-path").textContent()).trim(), "~/.claude/settings.json");

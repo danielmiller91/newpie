@@ -32,7 +32,7 @@ const QUOTAS = [
 ];
 
 // with folds: the Library's tabs that have an Advanced fold, each with
-// something in it (adv-fold-layout): billion-context's settings, Memory's
+// something in it (adv-fold-layout): Memory's
 // digest, a subagent and a rule to open in their editors
 const FOLD_LIB = {
   hooks: [], hookAgents: [], commands: [], commandAgents: [], subagentModels: [],
@@ -40,11 +40,6 @@ const FOLD_LIB = {
   subagentAgents: [{ id: "claude", dir: "/u/.claude/agents", skills: true, mcp: true }],
   rules: [{ name: "api", paths: ["src/api/**"], body: "Keep handlers small.", agents: ["claude"], files: ["/u/.claude/rules/api.md"] }],
   ruleAgents: [{ id: "claude", dir: "/u/.claude/rules", paths: true }],
-};
-const BILI = { path: "/u/.local/bin/bili", version: "0.1.213", url: "https://github.com/ranxianglei/billion-context", agents: [{ id: "claude", name: "Claude Code", icon: "", on: true }] };
-const BILI_SET = {
-  path: "/u/.config/billion-context/billion-context.json", growth: 0, nudge: false, summary: false, targets: [], recipes: ["claude/claude-haiku"],
-  philosophy: "", risk: false, markers: true, running: 1, models: [{ id: "gpt-5.4-mini", name: "GPT-5.4 mini", provider: "codex", providerName: "Codex" }],
 };
 const MEMORY = {
   memories: [{ id: "m1", text: "Use pnpm, never npm, in this repo", kind: "rule", scope: "global", origin: "user", status: "active", created: "2026-11-01T10:00:00Z", updated: "2026-11-02T10:00:00Z" }],
@@ -90,8 +85,6 @@ function server(lang, { folds } = {}) {
     if (url.pathname === "/api/usage/requests") return json(ledger(url.searchParams.get("period")));
     if (url.pathname === "/api/usage") return json({ calls: 7, errors: 0, input: 23100, output: 859, cache_read: 0, cache_write: 0, reasoning: 0, cost: 0.004, unpriced: 0, accounts, callerKeys: [], agents, models, series: [], bucket: "day", path: "~/.config/magpie/usage.jsonl" });
     if (url.pathname === "/api/library") return json(lib);
-    if (folds && url.pathname === "/api/library/bili") return json(BILI);
-    if (folds && url.pathname === "/api/library/bili/settings") return json(BILI_SET);
     if (folds && url.pathname === "/api/memory") return json(MEMORY);
     if (folds && url.pathname.startsWith("/api/memory/distill")) return json(DISTILL);
     if (folds && url.pathname === "/api/memory/semantic") return json(SEMANTIC);

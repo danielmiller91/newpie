@@ -3,14 +3,12 @@ package library
 import (
 	"os"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/appdir"
-	"github.com/yetone/magpie/internal/testenv"
 )
 
 // An agent uninstalled outside magpie leaves its folder behind (#2177,
@@ -73,45 +71,5 @@ func TestGoneAgentKeepsWhatItHas(t *testing.T) {
 	write(t, file, "my own notes\n")
 	if _, err := SaveInstructions(InstructionsChange{Create: &InstrSet{ID: "b", Name: "B", File: file}}); err == nil {
 		t.Error("a set was kept in a gone agent's own instructions file")
-	}
-}
-
-// rtk is a Library page's too (#2254): a gone agent isn't offered it, and
-// one left with rtk's hook still shows, for the hook to be taken out.
-func TestRTKLeavesGoneAgentsOut(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("the fake rtk is a shell script")
-	}
-	h := sandbox(t)
-	bin := filepath.Join(h, "bin")
-	testenv.Program(t, filepath.Join(bin, "rtk"), fakeRTK)
-	for _, f := range []string{"codex", "codex.exe"} {
-		if err := os.Remove(filepath.Join(bin, f)); err != nil {
-			t.Fatal(err)
-		}
-	}
-	listed := func() bool {
-		return slices.ContainsFunc(ReadRTK().Agents, func(a RTKAgent) bool { return a.ID == "codex" })
-	}
-	if listed() {
-		t.Fatal("codex is offered rtk with its CLI gone")
-	}
-	if _, err := SetRTK("codex", true); err == nil {
-		t.Fatal("rtk was given to codex with its CLI gone")
-	}
-	hooks := filepath.Join(h, ".codex", "hooks.json")
-	write(t, hooks, `{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"rtk hook codex"}]}]}}`)
-	if !listed() {
-		t.Fatal("codex, left with rtk's hook, isn't shown to take it out")
-	}
-	ok := func(v *RTKView, err error) {
-		t.Helper()
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
-	ok(SetRTK("codex", false))
-	if strings.Contains(read(t, hooks), "rtk hook codex") {
-		t.Fatalf("rtk's hook is still in codex:\n%s", read(t, hooks))
 	}
 }

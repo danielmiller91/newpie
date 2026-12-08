@@ -1,8 +1,6 @@
 // Run with Node's test runner; see README.md.
 // One maker for every Advanced fold (the owner, 11-27: 从根上避免这种垃圾布局).
-// billion-context's was hand-rolled with the Library toolbar's .lib-more
-// class and laid out as a row; each hand-rolled fold had its own summary
-// CSS too. Now app.js's advFold makes them all, and its one rule set in
+// app.js's advFold makes them all, and its one rule set in
 // app.css lays them out: no script under assets makes a <details> or a
 // summary saying Advanced itself, and index.html's own folds carry
 // adv-fold. adv-fold-layout measures them in the browser.
@@ -64,7 +62,7 @@ test("one rule set lays out every fold's summary", () => {
     // a chevron drawn by hand on an Advanced fold's summary, outside .adv-fold's set
     for (const m of src.matchAll(/^([^{}\n]*summary::(?:before|after)[^{}\n]*)\{/gm)) {
       const sel = m[1];
-      if (/(?:prefs-more|ag-iso-more|lib-bili-more|\.more\b|proxy-advanced|key-bal-auth)/.test(sel) && !/^\s*\.adv-fold/.test(sel)) bad.push(`${rel}: ${sel.trim()}`);
+      if (/(?:prefs-more|ag-iso-more|\.more\b|proxy-advanced|key-bal-auth)/.test(sel) && !/^\s*\.adv-fold/.test(sel)) bad.push(`${rel}: ${sel.trim()}`);
     }
   }
   assert.deepEqual(bad, []);

@@ -30,7 +30,6 @@ const lib = {
   agents: [{ id: "codex", name: "Codex", icon: "", skills: `${HOME}/.codex/skills`, mcp: `${HOME}/.codex/mcp.json` }],
   instructions: { agents: [], sets: [] }, foundServers: [], projects: [], foundSkills: [], skills: [], servers: [],
 };
-const rtk = { path: "", version: "", agents: [{ id: "claude", name: "Claude Code", icon: "", on: false }, { id: "codex", name: "Codex", icon: "", on: false }, { id: "pi", name: "Pi", icon: "", on: false }] };
 
 function server(lang, web) {
   return async (route) => {
@@ -41,7 +40,6 @@ function server(lang, web) {
     if (url.pathname === "/api/state") return json({ agents: [], profiles: [], settings: { lang, theme: "light" } });
     if (url.pathname === "/api/plugins") return json({ plugins: [] });
     if (url.pathname === "/api/library") return json(lib);
-    if (url.pathname === "/api/library/rtk") return json(rtk);
     if (url.pathname === "/api/groups") return json({ groups: [] });
     if (url.pathname === "/api/providers") return json({ providers: [], gateway: { running: true } });
     if (url.pathname === "/api/usage/quotas") return json([]);
@@ -91,7 +89,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         for (const width of web ? [360, 440, 1000] : [560, 1000]) {
           await t.test(`${lang} ${web ? "browser" : "window"} ${width}px`, async () => {
             const ctx = await browser.newContext({ viewport: { width, height: 720 } });
-            await ctx.addInitScript(() => { try { localStorage.setItem("magpie.libTab", "rtk"); } catch {} });
+            await ctx.addInitScript(() => { try { localStorage.setItem("magpie.libTab", "skills"); } catch {} });
             const page = await ctx.newPage();
             page.setDefaultTimeout(5000);
             page.setDefaultNavigationTimeout(60000);

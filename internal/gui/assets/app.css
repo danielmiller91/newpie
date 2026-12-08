@@ -6092,8 +6092,7 @@ body.window .row + .row.agent.conn > .who { min-height: 41px; } /* the line abov
 .ag-longest-say, .ag-isolated-say, .ag-iso-claude-say { color: var(--fg-2); }
 /* every fold advFold makes (Advanced, an editor's More endpoints) is a
    macOS disclosure on a line of its own above what it folds: a block,
-   whatever else its classes meet (billion-context's took the toolbar's
-   inline-flex .lib-more, the owner 11-27), a chevron at a readable 10px
+   a chevron at a readable 10px
    and its label in the form labels' colour (sylvenPR on X: a 5px ▸ in the
    muted grey read as a disabled hint). An editor's starts where its fields
    do (--ed-at, set by edAligned), no padding before it. */

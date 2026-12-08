@@ -5,14 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
-	"time"
 
 	"github.com/yetone/magpie/internal/gateway"
 	"github.com/yetone/magpie/internal/library"
@@ -747,190 +745,6 @@ func libraryRoutes(mux *http.ServeMux, w Windows) {
 		}
 		writeJSON(rw, v)
 	})
-	// RTK:which agents have its hook, switching one on or off, and
-	// installing rtk when the page is asked to
-	mux.HandleFunc("GET /api/library/rtk", func(rw http.ResponseWriter, r *http.Request) {
-		v := library.ReadRTK()
-		// its latest release, and what the package manager it was installed
-		// with has of that release, when GitHub answers in time: the page is
-		// drawn without them otherwise, and has them next time
-		if v.Path != "" {
-			checked := make(chan *library.RTKView, 1)
-			go func() { c := *v; c.CheckLatest(); checked <- &c }()
-			select {
-			case v = <-checked:
-			case <-time.After(3 * time.Second):
-			}
-			// what the package manager has is asked after the answer goes out:
-			// `winget show` refreshes its sources and takes seconds, which is
-			// longer than the wait above, so asking it there held the whole tab
-			// for a tag that then never arrived (#1025). It is one read of the
-			// tab away, and the answer is kept for hours either way.
-			go library.CheckChannel(v)
-		}
-		writeJSON(rw, v)
-	})
-	mux.HandleFunc("POST /api/library/rtk", func(rw http.ResponseWriter, r *http.Request) {
-		var in struct {
-			Agent string
-			On    bool
-		}
-		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-			fail(rw, err)
-			return
-		}
-		v, err := library.SetRTK(in.Agent, in.On)
-		if err != nil {
-			fail(rw, err)
-			return
-		}
-		writeJSON(rw, v)
-	})
-	mux.HandleFunc("POST /api/library/rtk/upgrade", func(rw http.ResponseWriter, r *http.Request) {
-		v, err := library.UpgradeRTK()
-		if err != nil {
-			fail(rw, err)
-			return
-		}
-		writeJSON(rw, v)
-	})
-	// rtk put on the PATH the agents get, when magpie found it off it
-	mux.HandleFunc("POST /api/library/rtk/path", func(rw http.ResponseWriter, r *http.Request) {
-		v, err := library.PathRTK()
-		if err != nil {
-			fail(rw, err)
-			return
-		}
-		writeJSON(rw, v)
-	})
-	// distro: in that WSL distro, by rtk's own Linux installer run there
-	mux.HandleFunc("POST /api/library/rtk/install", func(rw http.ResponseWriter, r *http.Request) {
-		var in struct{ Distro string }
-		// {} or no body: this computer; a body that can't be read, nowhere
-		if err := json.NewDecoder(r.Body).Decode(&in); err != nil && !errors.Is(err, io.EOF) {
-			http.Error(rw, "bad body", http.StatusBadRequest)
-			return
-		}
-		var v *library.RTKView
-		var err error
-		if in.Distro != "" {
-			v, err = library.InstallRTKIn(in.Distro)
-		} else {
-			v, err = library.InstallRTK()
-		}
-		if err != nil {
-			fail(rw, err)
-			return
-		}
-		writeJSON(rw, v)
-	})
-	// context-mode: which agents have it, and switching one on or off with
-	// that agent's own install and uninstall
-	mux.HandleFunc("GET /api/library/ctxmode", func(rw http.ResponseWriter, r *http.Request) {
-		writeJSON(rw, library.ReadCtxMode())
-	})
-	mux.HandleFunc("POST /api/library/ctxmode", func(rw http.ResponseWriter, r *http.Request) {
-		var in struct {
-			Agent string
-			On    bool
-		}
-		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-			fail(rw, err)
-			return
-		}
-		v, err := library.SetCtxMode(in.Agent, in.On)
-		if err != nil {
-			fail(rw, err)
-			return
-		}
-		writeJSON(rw, v)
-	})
-	// billion-context: which agents have its plugin, switching one on or
-	// off, and installing bili when the page is asked to
-	mux.HandleFunc("GET /api/library/bili", func(rw http.ResponseWriter, r *http.Request) {
-		v := library.ReadBili()
-		// npm's latest, when the registry answers in time: the page is
-		// drawn without it otherwise, and has it next time (it is kept
-		// for hours either way)
-		if v.Path != "" {
-			checked := make(chan *library.BiliView, 1)
-			go func() { c := *v; c.CheckLatest(); checked <- &c }()
-			select {
-			case v = <-checked:
-			case <-time.After(3 * time.Second):
-			}
-		}
-		writeJSON(rw, v)
-	})
-	mux.HandleFunc("POST /api/library/bili/update", func(rw http.ResponseWriter, r *http.Request) {
-		v, err := library.UpdateBili()
-		if err != nil {
-			fail(rw, err)
-			return
-		}
-		writeJSON(rw, v)
-	})
-	mux.HandleFunc("POST /api/library/bili", func(rw http.ResponseWriter, r *http.Request) {
-		var in struct {
-			Agent string
-			On    bool
-		}
-		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-			fail(rw, err)
-			return
-		}
-		v, err := library.SetBili(in.Agent, in.On)
-		if err != nil {
-			fail(rw, err)
-			return
-		}
-		writeJSON(rw, v)
-	})
-	// billion-context.json's settings the tab changes, with the models
-	// magpie can give its summaries; a change is written and every
-	// running billion-context asked to reload it
-	mux.HandleFunc("GET /api/library/bili/settings", func(rw http.ResponseWriter, r *http.Request) {
-		v, err := library.ReadBiliSettings()
-		if err != nil {
-			fail(rw, err)
-			return
-		}
-		writeJSON(rw, biliSettingsView{v, servedModels()})
-	})
-	mux.HandleFunc("POST /api/library/bili/settings", func(rw http.ResponseWriter, r *http.Request) {
-		var c library.BiliChange
-		if err := json.NewDecoder(r.Body).Decode(&c); err != nil {
-			fail(rw, err)
-			return
-		}
-		v, err := library.SetBiliSettings(c)
-		if err != nil {
-			fail(rw, err)
-			return
-		}
-		writeJSON(rw, biliSettingsView{v, servedModels()})
-	})
-	// distro: in that WSL distro, by billion-context's npm install run there
-	mux.HandleFunc("POST /api/library/bili/install", func(rw http.ResponseWriter, r *http.Request) {
-		var in struct{ Distro string }
-		// {} or no body: this computer; a body that can't be read, nowhere
-		if err := json.NewDecoder(r.Body).Decode(&in); err != nil && !errors.Is(err, io.EOF) {
-			http.Error(rw, "bad body", http.StatusBadRequest)
-			return
-		}
-		var v *library.BiliView
-		var err error
-		if in.Distro != "" {
-			v, err = library.InstallBiliIn(in.Distro)
-		} else {
-			v, err = library.InstallBili()
-		}
-		if err != nil {
-			fail(rw, err)
-			return
-		}
-		writeJSON(rw, v)
-	})
 	// a project's folder, from the system's picker; "" when it's cancelled
 	mux.HandleFunc("POST /api/library/projects/choose", func(rw http.ResponseWriter, r *http.Request) {
 		dir, err := w.ChooseFolder("Choose a project")
@@ -1555,11 +1369,4 @@ func oneOrMore(name string, names []string) []string {
 		return names
 	}
 	return []string{name}
-}
-
-// biliSettingsView is billion-context.json's settings with the models
-// the tab's picker offers
-type biliSettingsView struct {
-	*library.BiliSettings
-	Models []modelRef `json:"models"`
 }

@@ -54,8 +54,7 @@ func zedAtWith(dir, bin string, processes []string) *Agent {
 	model := pairGet(func(k string) (string, bool) { return edit.GetJSON(path, k) }, zedModel+".provider", zedModel+".model")
 	key := "zed:" + path + ":"
 	// at is where Zed's magpie provider reaches the gateway: its own
-	// address, or a proxy to it where magpie answers (#1985), such as
-	// billion-context's /bili/ prefix, which a sync and a pick keep
+	// address, or a proxy to it where magpie answers (#1985)
 	at := func() string { return zedReach(path) }
 	routed := func() bool { return zedRouted(path) }
 	return atomic(&Agent{
@@ -249,9 +248,7 @@ func zedProviderJSON(path, url string) map[string]any {
 
 // zedReach is the address Zed's magpie provider (settings.json at path)
 // reaches the gateway at: its api_url where that is the gateway's, or a
-// proxy to it where magpie has answered (#1985: a company's reverse proxy,
-// billion-context's http://127.0.0.1:8787/bili/<gateway>), else the
-// gateway's own.
+// proxy to it where magpie has answered (#1985).
 func zedReach(path string) string {
 	u, _ := edit.GetJSON(path, zedProvider+".api_url")
 	if u == gatewayV1() {
@@ -263,11 +260,6 @@ func zedReach(path string) string {
 			return u
 		}
 	}
-	// behind billion-context's prefix to the gateway where it was before
-	// its port moved: through the prefix to where it is now (#7846)
-	if p := biliToMagpie(u); p != "" {
-		return p + gatewayV1()
-	}
 	return gatewayV1()
 }
 
@@ -275,32 +267,6 @@ func zedReach(path string) string {
 func zedRouted(path string) bool {
 	u, _ := edit.GetJSON(path, zedProvider+".api_url")
 	return u != "" && u == zedReach(path)
-}
-
-// ZedThrough points Zed's magpie provider (a, Zed) at the gateway through
-// prefix, an address a proxy takes the gateway's after (billion-context's
-// http://127.0.0.1:8787/bili/), "" for the gateway itself, and saves its
-// key for that address in the system's credential store, where Zed looks
-// it up by the address. Zed must be on magpie already.
-func ZedThrough(a *Agent, prefix string) error {
-	if a == nil || a.ID != "zed" {
-		return fmt.Errorf("not Zed")
-	}
-	// one through a proxy that is down now is still magpie's to take back
-	if u := ZedURL(a); !zedRouted(a.Path) && (u == "" || !strings.HasSuffix(u, gatewayV1())) {
-		return fmt.Errorf("connect Zed to magpie first: pick one of magpie's models for it on the Agents page")
-	}
-	url := prefix + gatewayV1()
-	if err := zedCredential(url); err != nil {
-		return fmt.Errorf("configure Zed gateway credential: %w", err)
-	}
-	return edit.SetJSON(a.Path, edit.KV{Path: zedProvider + ".api_url", Value: url})
-}
-
-// ZedURL is the api_url of Zed's magpie provider (a, Zed), "" without one.
-func ZedURL(a *Agent) string {
-	u, _ := edit.GetJSON(a.Path, zedProvider+".api_url")
-	return u
 }
 
 // what zed says after a change (notice.go)

@@ -302,11 +302,6 @@ func itemsOf(b backup.Bundle, p string) map[string]item {
 				out["instructions\x00"] = item{Kind: "instructions", Raw: string(v)}
 				continue
 			}
-			// billion-context's own config is one file, shown by its name
-			if k == "bili" {
-				out["bili\x00"] = item{Kind: "file", Name: "billion-context.json", Raw: string(v)}
-				continue
-			}
 			// Claude Code's own plugins: each marketplace by its name, each
 			// plugin by its id
 			if k == "claudePlugins" {

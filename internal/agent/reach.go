@@ -17,7 +17,6 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/gateway"
-	"github.com/yetone/magpie/internal/lazyre"
 	"github.com/yetone/magpie/internal/netproxy"
 	"github.com/yetone/magpie/internal/wslrun"
 )
@@ -139,9 +138,6 @@ func loopbackWithPath(base string) bool {
 // magpie, as an address not yet tried isn't unreachable either: telling
 // drift first would offer Reconnect, which writes the proxy away.
 func reachesMagpie(v, want string) bool {
-	if chainsToGateway(v, want) {
-		return true
-	}
 	base, ok := proxyBase(v, want)
 	if !ok {
 		return false
@@ -154,96 +150,12 @@ func reachesMagpie(v, want string) bool {
 // write that keeps the address waits for (magpieAsked), so a relay not yet
 // tried never gets magpie's model or key.
 func surelyMagpie(v, want string) bool {
-	if chainsToGateway(v, want) {
-		return true
-	}
 	base, ok := proxyBase(v, want)
 	if !ok {
 		return false
 	}
 	ok, known := magpieAt(base)
 	return ok && known
-}
-
-// chainsToGateway says v is a proxy on this machine's loopback that names
-// want, magpie's gateway, as its upstream at the end of its path:
-// billion-context's http://127.0.0.1:18787/bili/http://127.0.0.1:3425
-// (its Claude Code lane, which the Library's billion-context tab installs;
-// also /bili/anthropic/<upstream>, and bili start's 8787). Its requests
-// reach magpie whether or not the proxy answers GET / as magpie: a bili
-// lane runs only beside its agent, and magpieProbe asked it while it was
-// down, so the Agents page told drift and Reconnect wrote the gateway over
-// the user's billion-context (33sczf on X). No probe is needed, as the
-// upstream is the gateway itself.
-func chainsToGateway(v, want string) bool {
-	v = strings.TrimSuffix(strings.TrimSpace(v), "/")
-	if !loopbackWithPath(v) {
-		return false
-	}
-	u, err := url.Parse(v)
-	if err != nil || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
-		return false
-	}
-	rest := u.Path
-	i := strings.Index(rest, "/http://")
-	if j := strings.Index(rest, "/https://"); j >= 0 && (i < 0 || j < i) {
-		i = j
-	}
-	if i < 0 {
-		return false
-	}
-	up, err := url.Parse(rest[i+1:])
-	if err != nil {
-		return false
-	}
-	w, err := url.Parse(strings.TrimSuffix(want, "/"))
-	if err != nil {
-		return false
-	}
-	// want on another machine is the gateway as an agent in a NAT WSL
-	// distro reaches it (Windows' address there, 172.x): bili runs in the
-	// distro beside its agent (bili_wsl.go), on the distro's loopback,
-	// and forwards to that address itself. Only that very host is magpie.
-	if onAnotherMachine(want) || onAnotherMachine(rest[i+1:]) {
-		if !onAnotherMachine(want) || !strings.EqualFold(up.Hostname(), w.Hostname()) {
-			return false
-		}
-	}
-	return up.Scheme == w.Scheme && up.Port() == w.Port() && up.Port() != "" &&
-		strings.TrimSuffix(up.Path, "/") == strings.TrimSuffix(w.Path, "/") &&
-		up.User == nil && up.RawQuery == ""
-}
-
-// biliLaneRE is billion-context's lane in front of an address, as bili
-// writes it (isBiliClaudeBaseUrl in its dist): its proxy on this
-// machine's loopback, /bili/, a protocol bili names (anthropic/) or none,
-// then the http(s) address it forwards to.
-var biliLaneRE = lazyre.New(`^(https?://(?:127\.0\.0\.1|localhost|\[::1\]):\d{1,5}/bili/(?:[a-z][a-z0-9-]*/)?)(https?://\S+)$`)
-
-// biliLane splits v, an address behind billion-context's lane
-// (http://127.0.0.1:18787/bili/https://api.anthropic.com), into the lane
-// (http://127.0.0.1:18787/bili/) and the address bili forwards to. bili
-// reads its upstream from the path alone, so the gateway's address in
-// that place is bili forwarding to magpie. A lane in front of another
-// lane is split at the first, so writing the gateway after it leaves one.
-func biliLane(v string) (prefix, upstream string, ok bool) {
-	m := biliLaneRE.FindStringSubmatch(strings.TrimSpace(v))
-	if m == nil {
-		return "", "", false
-	}
-	return m[1], m[2], true
-}
-
-// biliToMagpie is the lane (biliLane) in front of v when what bili
-// forwards to is on this machine: magpie's own provider in an agent's
-// config behind bili's lane, at the gateway's address before its port
-// moved (Rewire). "" for any other v.
-func biliToMagpie(v string) string {
-	p, up, ok := biliLane(v)
-	if !ok || onAnotherMachine(up) {
-		return ""
-	}
-	return p
 }
 
 // magpieAsked is magpieAt waited for, for a write: base, not asked yet, is

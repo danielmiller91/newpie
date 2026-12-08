@@ -56,14 +56,14 @@ var grokModelTable = `model."` + magpieID + "/"
 // User-Agent beginning "Cursor" and Cursor's tool names; on magpie's plain
 // key the gateway took those turns for Cursor Private Inference's (#8838,
 // xxm459259 on X). The key is read before the User-Agent (agentOf).
-func grokModelTables(agent, v1, prefix string, had grokHad, wrote, wrotePct map[string]int) ([]edit.Table, map[string]int, map[string]int) {
+func grokModelTables(agent, v1 string, had grokHad, wrote, wrotePct map[string]int) ([]edit.Table, map[string]int, map[string]int) {
 	var out []edit.Table
 	st, gave, gavePct := settings.Load().ForAgent(agent), map[string]int{}, map[string]int{}
 	for _, m := range sharedModels(agent) {
 		kvs := []edit.KV{
 			{Path: "model", Value: m.ID},
 			{Path: "name", Value: m.Name},
-			{Path: "base_url", Value: prefix + v1},
+			{Path: "base_url", Value: v1},
 			{Path: "api_key", Value: agentKeyAt(agent, v1)},
 			{Path: "api_backend", Value: grokBackend(m)},
 		}
@@ -175,7 +175,6 @@ func grokOwnPercent(m catalog.Model, had, wrote map[string]int) (int, bool) {
 // every model, which magpie's per-model one would win over.
 type grokHad struct {
 	windows, percents map[string]int
-	urls              map[string]string
 	sessionPercent    bool
 }
 
@@ -207,14 +206,10 @@ func grokHadIn(path string) (grokHad, error) {
 	}
 	_, had.sessionPercent = doc.Session["auto_compact_threshold_percent"]
 	had.windows, had.percents = map[string]int{}, map[string]int{}
-	had.urls = map[string]string{}
 	for name, t := range doc.Model {
 		id, ok := strings.CutPrefix(name, magpieID+"/")
 		if !ok {
 			continue
-		}
-		if u, ok := t["base_url"].(string); ok {
-			had.urls[id] = u
 		}
 		if n, ok := t["context_window"].(int64); ok {
 			had.windows[id] = int(n)
@@ -322,7 +317,7 @@ func grokLikeIn(k grokKind, at place) *Agent {
 		if savedPct != "" {
 			json.Unmarshal([]byte(savedPct), &wrotePct)
 		}
-		tables, gave, gavePct := grokModelTables(k.id, at.v1(), grokPrefix(at, had), had, wrote, wrotePct)
+		tables, gave, gavePct := grokModelTables(k.id, at.v1(), had, wrote, wrotePct)
 		if err := edit.SetTOMLTables(path, []string{grokModelTable}, tables); err != nil {
 			return err
 		}
@@ -495,67 +490,7 @@ func grokLikeIn(k grokKind, at place) *Agent {
 			},
 		},
 	}, path)
-	a.through = func(prefix string) error {
-		had, err := grokHadIn(path)
-		if err != nil {
-			return err
-		}
-		if len(had.urls) == 0 {
-			return fmt.Errorf("connect %s to magpie first: pick one of magpie's models for it on the Agents page", k.name)
-		}
-		return edit.Atomically(func() error {
-			for _, id := range slices.Sorted(maps.Keys(had.urls)) {
-				if err := edit.SetTOMLKey(path, "model."+strconv.Quote(magpieID+"/"+id), "base_url", prefix+at.v1()); err != nil {
-					return err
-				}
-			}
-			return nil
-		}, path)
-	}
 	return a
-}
-
-// GrokThrough points the base_url of Grok Build's magpie model tables (a,
-// Grok Build) at the gateway through prefix, an address a local proxy takes
-// the gateway's after (billion-context's http://127.0.0.1:8787/bili/), or
-// back at the gateway with "". Grok Build must be on magpie already. A model
-// pick and a sync keep the prefix (grokPrefix, #8369).
-func GrokThrough(a *Agent, prefix string) error {
-	if a == nil || a.ID != "grok" || a.through == nil {
-		return fmt.Errorf("not Grok Build")
-	}
-	return a.through(prefix)
-}
-
-// GrokURL is the base_url of Grok Build's first magpie model table (a, Grok
-// Build), "" without one.
-func GrokURL(a *Agent) string {
-	if a == nil {
-		return ""
-	}
-	had, err := grokHadIn(a.Path)
-	if err != nil {
-		return ""
-	}
-	for _, id := range slices.Sorted(maps.Keys(had.urls)) {
-		return had.urls[id]
-	}
-	return ""
-}
-
-// grokPrefix keeps a loopback proxy prefix across model picks and syncs,
-// also when a billion-context lane still names the gateway's previous port.
-func grokPrefix(at place, had grokHad) string {
-	for _, id := range slices.Sorted(maps.Keys(had.urls)) {
-		v := strings.TrimSuffix(strings.TrimSpace(had.urls[id]), "/")
-		if p, ok := strings.CutSuffix(v, at.v1()); ok && p != "" && loopbackWithPath(strings.TrimSuffix(p, "/")) {
-			return p
-		}
-		if p := biliToMagpie(v); p != "" {
-			return p
-		}
-	}
-	return ""
 }
 
 // grokOwnOptions are the models Grok Build offers its signed-in account: as

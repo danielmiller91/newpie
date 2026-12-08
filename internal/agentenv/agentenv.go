@@ -158,9 +158,6 @@ var Vars = []string{
 	// QwenPaw's working folder (~/.qwenpaw, or a legacy ~/.copaw, without
 	// it) and its secret folder, <working folder>.secret without it
 	"QWENPAW_WORKING_DIR", "QWENPAW_SECRET_DIR",
-	// billion-context's config file, the Library's billion-context tab
-	// changes; $XDG_CONFIG_HOME/billion-context/billion-context.json without it
-	"BILI_CONFIG_FILE",
 	// Cursor's CLI: its config folder (its chats) and its data folder
 	"CURSOR_CONFIG_DIR", "CURSOR_DATA_DIR",
 	// OpenCode and OpenChamber
@@ -177,9 +174,6 @@ var Vars = []string{
 	// mise's and asdf's folders, whose shims stand for an agent's CLI and
 	// whose installs hold the Node versions it is under
 	"MISE_DATA_DIR", "ASDF_DIR",
-	// cargo's folder, whose bin holds an rtk cargo installed: the Library
-	// finds rtk there and upgrades it with cargo (cargoBins)
-	"CARGO_HOME",
 	// claude-mem's data folder, its claude-mem.db in it, which the Memory
 	// page imports from (internal/claudemem); ~/.claude-mem without it
 	"CLAUDE_MEM_DATA_DIR",

@@ -1054,7 +1054,7 @@ var runAdmin = func(ctx context.Context, u *updater) ([]byte, error) {
 
 // AdminError is an install or update that needs an administrator and
 // didn't get one: the prompt declined (Canceled), or none to be had (Err).
-// The command never ran. Agent is what it installs (an agent, or RTK);
+// The command never ran. Agent is what it installs;
 // Prefix the folder only an administrator can change, "" when not known;
 // Via the tool, npm or winget, whose fix is said; uninstall for an
 // agent's uninstall (UninstallCLI), said as any but npm's.

@@ -47,7 +47,6 @@ func TestLibraryUnsetCountsEveryField(t *testing.T) {
 		"Rules":        func(l *library.Bundle) { l.Rules = &[]*library.Rule{{Name: "go"}} },
 		"Hooks":        func(l *library.Bundle) { l.Hooks = &[]*library.Hook{{Name: "fmt"}} },
 		"Env":          func(l *library.Bundle) { l.Env = &[]*library.EnvVar{{Name: "MY_CUSTOM_TOKEN", Value: "keep-me-123"}} },
-		"Bili":         func(l *library.Bundle) { b := `{"recipes":[]}`; l.Bili = &b },
 		"ClaudePlugins": func(l *library.Bundle) {
 			l.ClaudePlugins = &library.ClaudePlugins{Marketplaces: map[string]json.RawMessage{"m": json.RawMessage(`{}`)}}
 		},

@@ -1,9 +1,7 @@
 // Run with Node's test runner; no browser. Every model a user picks is
 // picked in the one model picker, the Agents page's (app.js's
 // openModelPicker / openPicker): its search, its rail of providers and
-// routing groups, its logos and badges. The owner, 11-27, of a plain
-// "Model" menu on Library › billion-context: 「从根上避免图一这种自定义的
-// Modal Picker再次出现，一定统一使用图二这种Modal Picker」.
+// routing groups, its logos and badges.
 //
 // So no page draws a model choice in the app's plain menu: an
 // openProtoMenu (or sessPick) call titled for models, searching models,

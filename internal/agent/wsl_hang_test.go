@@ -205,8 +205,7 @@ func TestClientsAskNoWSL(t *testing.T) {
 
 // An install or a switch the user clicked waits for a slow wsl.exe: on
 // xiaomi-gpu at 100% CPU wsl -l --running took longer than
-// wslRunningWait, and billion-context's install said a running distro
-// wasn't running (Oxidane1 on X). What runs on its own still gives up.
+// wslRunningWait (Oxidane1 on X). What runs on its own still gives up.
 func TestWSLRunsAskedWaitsForWSL(t *testing.T) {
 	fakeWSL(t, "Ubuntu\r\n", "Ubuntu\r\n", map[string]string{"Ubuntu": "home:/home/me\n"}, nil)
 	wait := wslRunningWait

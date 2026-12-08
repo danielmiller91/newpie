@@ -7,11 +7,9 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 
-	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/gateway"
 )
 
@@ -303,80 +301,6 @@ func piDesktopDB(t *testing.T, dir string) {
 		if _, err := db.Exec(q); err != nil {
 			t.Fatal(err)
 		}
-	}
-}
-
-// billion-context for PI-Desktop (connor_yang on Discord): bili has no
-// plugin for it and its host loads no Pi package, so magpie's row in its
-// providers goes through bili's /bili/ prefix as Hermes's provider does:
-// switched on, bili start answers and the row's base_url is behind the
-// prefix; off, it is on the gateway again and magpie's bili start ends.
-// bili's plugin installer never runs for it.
-func TestBiliPIDesktopThroughPrefix(t *testing.T) {
-	h := sandbox(t)
-	f := newFakeBili(t, h)
-	dir := filepath.Join(h, "pd-data")
-	t.Setenv("PI_DESKTOP_DATA_DIR", dir)
-	piDesktopDB(t, dir)
-	var pd *agent.Agent
-	for _, a := range agent.All() {
-		if a.ID == "pi-desktop" {
-			pd = a
-		}
-	}
-	if pd == nil {
-		t.Fatal("no PI-Desktop")
-	}
-	if err := pd.Field("provider").Set("magpie"); err != nil {
-		t.Fatal(err)
-	}
-	gw := gateway.URL() + "/v1"
-	if u := agent.PIDesktopURL(pd); u != gw {
-		t.Fatalf("on magpie: %q", u)
-	}
-
-	serving, served, stopped := false, 0, 0
-	was := []any{biliServe, biliStop, biliServing}
-	biliServe = func(string) error { served++; serving = true; return nil }
-	biliStop = func() { stopped++; serving = false }
-	biliServing = func() bool { return serving }
-	t.Cleanup(func() {
-		biliServe = was[0].(func(string) error)
-		biliStop = was[1].(func())
-		biliServing = was[2].(func() bool)
-	})
-
-	if on, ok := biliOnFor(t)["pi-desktop"]; !ok || on {
-		t.Fatalf("PI-Desktop offered %v, on %v", ok, on)
-	}
-	v, err := SetBili("pi-desktop", true)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !slices.Equal(v.Restart, []string{"pi-desktop"}) || v.Backup == "" {
-		t.Fatalf("restart %v, backup %q", v.Restart, v.Backup)
-	}
-	if u := agent.PIDesktopURL(pd); u != biliPrefix+gw || served != 1 {
-		t.Fatalf("served %d, url %q", served, u)
-	}
-	if !biliOnFor(t)["pi-desktop"] {
-		t.Fatal("PI-Desktop isn't shown on")
-	}
-	// a sync keeps it
-	if err := pd.Sync(); err != nil {
-		t.Fatal(err)
-	}
-	if u := agent.PIDesktopURL(pd); u != biliPrefix+gw {
-		t.Fatalf("after a sync: %q", u)
-	}
-	if _, err := SetBili("pi-desktop", false); err != nil {
-		t.Fatal(err)
-	}
-	if u := agent.PIDesktopURL(pd); u != gw || stopped != 1 || biliOnFor(t)["pi-desktop"] {
-		t.Fatalf("stopped %d, url %q", stopped, u)
-	}
-	if len(filter(f.runs, "plugin install", "plugin remove")) != 0 {
-		t.Fatalf("ran %v", f.runs)
 	}
 }
 

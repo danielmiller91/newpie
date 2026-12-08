@@ -198,14 +198,6 @@ func dshModern(dir string, fresh func() string) bool {
 // start is shown ("" for the first). The caller names the agent, and gives
 // it its sign, notice and restore.
 func dshOn(at place, dir, list string, fresh, lead func() string) *Agent {
-	// the gateway's address as dsh's route has it: behind the prefix a
-	// local proxy took it through, when it did (DshThrough)
-	gw := func() string {
-		if at.cold {
-			return at.gw()
-		}
-		return dshReach(dir, at.gw())
-	}
 	// profiles' patch lists, or one magpie makes, are what dsh reads
 	modern := func() bool { return dshModern(dir, fresh) }
 	path := filepath.Join(dir, "config.yaml")
@@ -231,8 +223,8 @@ func dshOn(at place, dir, list string, fresh, lead func() string) *Agent {
 	a := &Agent{
 		Spelled: prefixed,
 		Dir:     dir, Path: path,
-		Sync:  func() error { return dshSyncFresh(at, dir, gw(), fresh) },
-		Check: func() string { return dshCheck(dir, gw(), lead()) },
+		Sync:  func() error { return dshSyncFresh(at, dir, at.gw(), fresh) },
+		Check: func() string { return dshCheck(dir, at.gw(), lead()) },
 		// a model of DeepSeek's own picked in dsh (saved in its settings)
 		// leaves magpie's route in its list: dsh is still connected, its
 		// /model has magpie's models beside DeepSeek's (Fate on Discord:
@@ -250,17 +242,17 @@ func dshOn(at place, dir, list string, fresh, lead func() string) *Agent {
 				if err := dshKeepPick(f); err != nil {
 					return err
 				}
-				if err := dshSetFile(f, "", true, nil, gw()); err != nil {
+				if err := dshSetFile(f, "", true, nil, at.gw()); err != nil {
 					return err
 				}
 			}
-			if err := dshMirrorHome(dir, nil, gw(), true); err != nil {
+			if err := dshMirrorHome(dir, nil, at.gw(), true); err != nil {
 				return err
 			}
-			if err := dshSettingsAgain(dir, nil, gw()); err != nil {
+			if err := dshSettingsAgain(dir, nil, at.gw()); err != nil {
 				return err
 			}
-			return dshEnv(at, dir, gw(), false, false)
+			return dshEnv(at, dir, at.gw(), false, false)
 		},
 		Fields: []Field{{
 			Key: "model", Label: "model",
@@ -276,7 +268,7 @@ func dshOn(at place, dir, list string, fresh, lead func() string) *Agent {
 						}
 					}
 				}
-				return dshSet(at, dir, v, gw())
+				return dshSet(at, dir, v, at.gw())
 			},
 			Options: func(map[string]string) []Option {
 				own := append([]Option{}, dshModels...)
@@ -297,7 +289,7 @@ func dshOn(at place, dir, list string, fresh, lead func() string) *Agent {
 			// dsh's own default is high)
 			Key: "effort", Label: "thinking",
 			Get: func() string { return dshGetEffort(dir, lead()) },
-			Set: func(v string) error { return dshSetEffort(dir, v, gw(), lead()) },
+			Set: func(v string) error { return dshSetEffort(dir, v, at.gw(), lead()) },
 			Options: func(cur map[string]string) []Option {
 				// a model through magpie that lists no levels has none in
 				// dsh (its route gives it no reasoningEfforts), so none is
@@ -312,7 +304,6 @@ func dshOn(at place, dir, list string, fresh, lead func() string) *Agent {
 	if genBase(list) == "dsh" {
 		a.Fields = append(a.Fields, dshCompactField(func() bool { return !at.cold && joined() }, list))
 	}
-	a.through = func(prefix string) error { return dshThrough(at, dir, prefix, fresh) }
 	return a
 }
 
@@ -1173,112 +1164,6 @@ func dshGetLegacy(path string) string {
 		return magpieID + "/" + model
 	}
 	return model
-}
-
-// DshThrough points magpie's route in dsh's patch lists (a, DeepSeek
-// Harness) at the gateway through prefix, an address a local proxy takes the
-// gateway's after (billion-context's http://127.0.0.1:8787/bili/), "" for
-// the gateway itself. dsh must be on magpie already. bili's own plugin for
-// dsh (dsh plugin add billion-context) rides proxy settings of dsh's
-// process, which a provider at http://127.0.0.1 never takes; its docs'
-// /bili/ prefix takes any client whose model address can be edited. A
-// sync, a pick and the serving round keep the prefix (dshReach).
-func DshThrough(a *Agent, prefix string) error {
-	if a == nil || a.ID != "dsh" || a.through == nil {
-		return fmt.Errorf("not DeepSeek Harness")
-	}
-	return a.through(prefix)
-}
-
-// DshURL is the baseURL of magpie's first route in dsh's connected patch
-// list (a, DeepSeek Harness), "" without one.
-func DshURL(a *Agent) string {
-	_, items, err := dshLook(a.Path)
-	if err != nil {
-		return ""
-	}
-	r := dshRoutesIn(dshOver(a.Dir, items))
-	// magpie's first route, else, written by provider, the first on
-	// Chat Completions as magpie's first is
-	keys := slices.Sorted(maps.Keys(r))
-	slices.SortStableFunc(keys, func(a, b string) int {
-		return dshKindRank(a) - dshKindRank(b)
-	})
-	for _, k := range keys {
-		if v := yamlKey(r[k], "baseURL"); v != nil && v.Kind == yaml.ScalarNode {
-			return v.Value
-		}
-	}
-	return ""
-}
-
-// dshKindRank is where a route of magpie's key stands among dshKinds: its
-// own place, or a provider's route's by its protocol, after the four.
-func dshKindRank(key string) int {
-	for i, k := range dshKinds {
-		if k.key == key {
-			return i
-		}
-	}
-	k := dshKindOf(key)
-	for i := range dshKinds {
-		if k != nil && dshKinds[i].api == k.api {
-			return len(dshKinds) + i
-		}
-	}
-	return 2 * len(dshKinds)
-}
-
-// dshReach is gw behind the prefix magpie's routes in dsh's profiles go
-// through (a local proxy's route on loopback before the gateway's address,
-// DshThrough), gw itself when they go to the gateway or anywhere else.
-func dshReach(dir, gw string) string {
-	for _, f := range dshProfiles(dir) {
-		_, items, err := dshLook(f)
-		if err != nil {
-			continue
-		}
-		for _, n := range dshRoutesIn(dshOver(dir, items)) {
-			v := yamlKey(n, "baseURL")
-			if v == nil || v.Kind != yaml.ScalarNode {
-				continue
-			}
-			base := strings.TrimSuffix(strings.TrimSpace(v.Value), "/")
-			// the Gemini route's is at /v1beta (dshBaseURL)
-			base = strings.TrimSuffix(strings.TrimSuffix(base, "/v1beta"), "/v1")
-			if p, ok := strings.CutSuffix(base, gw); ok && p != "" && loopbackWithPath(strings.TrimSuffix(p, "/")) {
-				return p + gw
-			}
-			// billion-context's prefix to the gateway where it was before
-			// its port moved: kept in front of where it is now (#7846)
-			if p := biliToMagpie(base); p != "" {
-				return p + gw
-			}
-		}
-	}
-	return gw
-}
-
-// dshThrough is DshThrough for the dsh at a place.
-func dshThrough(at place, dir, prefix string, fresh func() string) error {
-	if !dshWired(dshOverAll(dir)) {
-		return fmt.Errorf("connect DeepSeek Harness to magpie first: pick one of magpie's models for it on the Agents page")
-	}
-	if len(sharedModels(dshListFor(dir))) == 0 {
-		return fmt.Errorf("magpie lists no models for DeepSeek Harness yet")
-	}
-	return dshSyncFresh(at, dir, prefix+at.gw(), fresh)
-}
-
-// dshOverAll is the profiles' patch lists as dsh goes by them, one list.
-func dshOverAll(dir string) []dshItem {
-	var all []dshItem
-	for _, f := range dshProfiles(dir) {
-		if _, items, err := dshLook(f); err == nil {
-			all = append(all, dshOver(dir, items)...)
-		}
-	}
-	return all
 }
 
 // dshCheck says what keeps a dsh on one of magpie's models from reaching
@@ -3661,8 +3546,7 @@ func (r *dshRounds) once() string {
 // dshWiredWith is a round's work, with the models it writes the route from.
 func dshWiredWith(dir string, files []string, models []catalog.Model) string {
 	var trouble []string
-	// a prefix a local proxy has put before the gateway stays (DshThrough)
-	gw := dshReach(dir, gateway.URL())
+	gw := gateway.URL()
 	// a profile dsh has just made — the desktop app's, opened for the first
 	// time while magpie runs — is its empty template: given magpie's route
 	// and start as the catalog sync would, rather than left listing dsh's

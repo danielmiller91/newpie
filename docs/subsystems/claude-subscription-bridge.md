@@ -1781,27 +1781,6 @@ is either refused or kept and then taken out by `removeRun`.
   is never told and whose fields (`cch`, `cc_prompt_id`, `cc_prev_req`…)
   change every turn; with it in, no next turn found its run (#1638). The
   exact match is that key, from `nextTurn`'s split of the next request.
-- `hashMessages` reads a text or tool result without the tag
-  billion-context (bili) starts it with, `<acp tokens="…" type="…"
-  time="…">mNNNNN</acp>` and a newline (`withoutContextTag`, #8189). bili
-  sits between Claude Code and magpie and tags every message, the reply
-  too, but the reply only from the request after the one it answered.
-  With the tag in, no next turn found its run, and each was told to a new
-  Claude Code with the whole conversation written to the cache again.
-  `TestContextTaggedConversationGoesOnInItsRun` holds it.
-- `hashMessages` also leaves out a user's text that is bili's nudge to
-  compress (`contextNudge`): text that ends with bili's marker-integrity
-  note (`MARKER_INTEGRITY_NOTE`, then `MARKER_SILENCE_CLAUSE` with its
-  visibility markers on), the end every nudge bili 0.1.218 writes has and
-  the one its `isNudgeEchoText` goes by. bili puts the nudge in one
-  request as a user message of its own and leaves it out of the next,
-  compressed or not, so the run kept a conversation the next turn, or the
-  results of the calls made instead, never had ("earlier messages
-  changed"), and a new Claude Code was told all of it (Xia5ai on X). The
-  run is still told the nudge on its turn. Assistant text and tool results
-  are read as written. `TestContextNudgedConversationGoesOnInItsRun` and
-  `TestContextNudgedToolResultsGoOnInTheirRun` hold it, with the nudge in
-  `testdata/bili-0.1.218-nudge-t1.txt`.
 - It also keeps a `looseTurn`: the same settings without the tools, the
   message count, the conversation before the last turn (hashed; its system
   prompt also without the billing line), and the

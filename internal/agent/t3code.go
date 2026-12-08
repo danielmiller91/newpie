@@ -168,8 +168,7 @@ func t3code(home string) *Agent {
 				return why
 			}
 			// Claude Code applies its own settings' env over the instance
-			// env T3 adds, so an ANTHROPIC_BASE_URL set there (CC Switch,
-			// Billion Context and other Claude Code routers write one)
+			// env T3 adds, so an ANTHROPIC_BASE_URL set there
 			// wins over magpie's; the gateway in the instance's --settings
 			// wins over that (t3ClaudeArgs), and setting magpie again puts
 			// it back where it is gone or off. One managed settings name is
@@ -719,9 +718,8 @@ func t3SettingsOf(args string) t3Settings {
 // t3ClaudeArgs is launchArgs, the ones of magpie's Claude instance, with
 // magpie's gateway at gw and its key in the env of their --settings: so
 // Claude Code takes them as flag settings, which win over its own
-// settings files, where another router's ANTHROPIC_BASE_URL (CC Switch's,
-// Billion Context's) beat the instance env T3 adds, and the instance
-// stayed off magpie whatever Reconnect wrote (jimlee0824v2 on X). An
+// settings files, where another router's ANTHROPIC_BASE_URL beat the instance env T3 adds,
+// and the instance stayed off magpie whatever Reconnect wrote (jimlee0824v2 on X). An
 // inline --settings of the user's keeps all the rest of it; one that
 // names a file is theirs, left as it is, and false says magpie's aren't
 // there.

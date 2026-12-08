@@ -1236,34 +1236,6 @@ func WSLOpen(a *Agent, path string) (string, error) {
 	return c.open(path)
 }
 
-// WSLBin is where the distro's probe found the command of a, an agent in
-// a WSL distro, as the distro spells it (/home/me/.nvm/…/bin/claude); ""
-// when it found none there or a isn't in WSL. A tool run for a in the
-// distro (billion-context's installer runs `claude mcp add`) is given its
-// folder on PATH, since a login shell's PATH may not reach a Node
-// manager's folder (wslbin).
-func WSLBin(a *Agent) string {
-	if a == nil || a.WSL == "" {
-		return ""
-	}
-	kind, _, _ := strings.Cut(a.ID, "@")
-	kind, _, _ = strings.Cut(kind, "#")
-	wsl.Lock()
-	defer wsl.Unlock()
-	d := wsl.seen[a.WSL]
-	if d == nil {
-		return ""
-	}
-	for _, k := range wslKinds {
-		if k.id == kind && k.bin != "" {
-			if p := d.Paths[k.bin]; strings.HasPrefix(p, "/") {
-				return p
-			}
-		}
-	}
-	return ""
-}
-
 // WSLLocal is linux, an absolute path as the distro of a spells it
 // (one an agent's own config names), where magpie opens it: through the
 // distro's root, below a link where the link leads (WSLOpen).

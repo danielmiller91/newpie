@@ -426,9 +426,6 @@ var notYet = map[string]string{
 	"POST /api/masking/import":                   S2, // masking.go
 	"POST /api/masking/preview":                  U,  // masking.go
 	"POST /api/masking/values":                   U,  // masking.go
-	"GET /api/library/bili":                      L,  // library.go
-	"GET /api/library/bili/settings":             L,  // library.go
-	"GET /api/library/ctxmode":                   L,  // library.go
 	"GET /api/library/icon":                      W,  // library.go
 	"GET /api/library/mcp-icon/{name}":           W,  // library.go
 	"GET /api/library/market/servers":            L,  // library.go
@@ -439,15 +436,9 @@ var notYet = map[string]string{
 	"GET /api/library/mcp-signin/{id}":           L,  // library.go
 	"GET /api/library/omp":                       L,  // library.go
 	"GET /api/library/pi":                        L,  // library.go
-	"GET /api/library/rtk":                       L,  // library.go
 	"GET /api/library/share/state":               L,  // library_share.go: what is shared from here; the market has no command yet
 	"GET /api/library/skill":                     L,  // library.go
 	"GET /api/library/check/skills":              L,  // library.go: the skill check's findings; no command yet
-	"POST /api/library/bili":                     L,  // library.go
-	"POST /api/library/bili/install":             L,  // library.go
-	"POST /api/library/bili/settings":            L,  // library.go
-	"POST /api/library/bili/update":              L,  // library.go
-	"POST /api/library/ctxmode":                  L,  // library.go
 	"POST /api/library/market/about":             L,  // library.go
 	"POST /api/library/check/market":             L,  // library.go: a market skill's check before it is added
 	"GET /api/library/check/servers":             L,  // library.go: the MCP server check's findings; no command yet
@@ -470,10 +461,6 @@ var notYet = map[string]string{
 	"POST /api/library/pi/remove":                L,  // library.go
 	"POST /api/library/projects/choose":          W,  // library.go
 	"POST /api/library/reveal":                   W,  // library.go
-	"POST /api/library/rtk":                      L,  // library.go
-	"POST /api/library/rtk/install":              L,  // library.go
-	"POST /api/library/rtk/path":                 L,  // library.go
-	"POST /api/library/rtk/upgrade":              L,  // library.go
 	"POST /api/library/share/{action}":           L,  // library_share.go: share, unshare, the market and likes; no command yet
 	"POST /api/library/skills/check":             L,  // library.go
 	"POST /api/library/plugins/check":            L,  // library.go: which plugins changed at their sources, for the page's Update available

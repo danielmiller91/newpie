@@ -119,13 +119,12 @@ func TestGitHubTokenOnlyToTheAPI(t *testing.T) {
 	sandbox(t)
 	t.Setenv("GITHUB_TOKEN", "secret-token")
 	for u, want := range map[string]bool{
-		"https://api.github.com/repos/a/b/commits":                true,
-		"https://api.github.com/repos/rtk-ai/rtk/releases/latest": true,
-		"https://codeload.github.com/a/b/tar.gz/HEAD":             false,
-		"https://raw.githubusercontent.com/a/b/main/x":            false,
-		"https://api.github.com.evil.example/repos":               false,
-		"https://example.com/api.github.com":                      false,
-		"http://127.0.0.1:3425/v1/models":                         false,
+		"https://api.github.com/repos/a/b/commits":     true,
+		"https://codeload.github.com/a/b/tar.gz/HEAD":  false,
+		"https://raw.githubusercontent.com/a/b/main/x": false,
+		"https://api.github.com.evil.example/repos":    false,
+		"https://example.com/api.github.com":           false,
+		"http://127.0.0.1:3425/v1/models":              false,
 	} {
 		req, _ := http.NewRequest("GET", u, nil)
 		if got := withGitHubToken(req); got != want || (req.Header.Get("Authorization") != "") != want {

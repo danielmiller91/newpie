@@ -34,7 +34,6 @@ function serve(lang) {
     if (url.pathname === "/api/providers") return json(providers);
     if (url.pathname === "/api/settings") return json({ lang, theme: "light", web: true });
     if (url.pathname === "/api/library") return json(lib);
-    if (/^\/api\/library\/(rtk|bili)$/.test(url.pathname)) return json({ path: "", version: "", url: "", agents: [{ id: "claude", name: "Claude Code", icon: "", on: false }] });
     if (url.pathname === "/api/groups") return json({ groups: [] });
     if (url.pathname === "/api/usage/quotas") return json([]);
     if (url.pathname === "/api/plugins") return json({ plugins: [] });
@@ -117,7 +116,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const at = rows.findIndex((r) => r.v === v && !r.sub);
         assert.deepEqual(rows.slice(at + 1, at + 1 + subs[v].length).map((r) => r.v), subs[v].map((s) => v + ":" + s.id), v + "'s tabs under it");
       }
-      assert.equal(subs.library.length, 12, "the Library's dozen with an agent");
+      assert.equal(subs.library.length, 10);
       assert.equal(subs.usage.length, 4);
       assert.equal(subs.plugins.length, 3);
       assert.ok(subs.settings.length >= 6, "Settings' tabs");

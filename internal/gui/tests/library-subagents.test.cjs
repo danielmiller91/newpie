@@ -198,7 +198,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const row = (name) => v.locator(".lib-subagent").filter({ has: page.locator(".name", { hasText: new RegExp("^" + name + "$") }) });
         const agentsOf = (name) => state.subagents.find((s) => s.name === name)?.agents;
 
-        // the tab, with its count, between Hooks and RTK: on a phone the
+        // the tab, with its count, alongside Hooks: on a phone the
         // strip is hidden and its menu at the top lists the tabs, so a tab
         // is picked there by its name, never by its place (#8191)
         await press(page, subMenu);
@@ -206,7 +206,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         const phoneTabs = (await subMenuPop.locator(".pm-item .pm-name").allTextContents()).map((x) => x.trim());
         const hooksAt = phoneTabs.indexOf(w("Hooks"));
         assert(hooksAt >= 0, `the visible phone menu lists Hooks: ${phoneTabs.join(" | ")}`);
-        assert.deepEqual(phoneTabs.slice(hooksAt, hooksAt + 7), [w("Hooks"), w("Environment variables"), w("Subagents") + " · 1", w("Slash commands"), w("Rules"), w("Claude plugins"), "RTK"]);
+        assert.deepEqual(phoneTabs.slice(hooksAt, hooksAt + 6), [w("Hooks"), w("Environment variables"), w("Subagents") + " · 1", w("Slash commands"), w("Rules"), w("Claude plugins")]);
         await page.keyboard.press("Escape");
         await subMenuPop.waitFor({ state: "detached" });
         // the row: what it is for, and what it binds

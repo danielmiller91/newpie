@@ -1351,7 +1351,7 @@ every caller does.
     it is asked as the agent), Codex's own titles, summaries and
     compaction, an image an agent's tool draws, a Settings check (it
     checks the route an agent's call takes), and a page's or a tool's own
-    agent (billion-context).
+    agent.
 
 `TestAgentAccountsHoldEachAgentToItsKey`,
 `TestAgentAccountsRestingKeyFallsBack`, `TestAgentAccountsWithAGatewayKey`,

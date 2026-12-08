@@ -3,7 +3,6 @@ package library
 import (
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 
@@ -89,54 +88,5 @@ func TestWSLFolderLinkUnresolved(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(c, ".codex", "skills")); err == nil {
 		t.Error("written to where the link was guessed to lead")
-	}
-}
-
-// RTK for Claude Code in a distro whose ~/.claude leads to C: (#4502's
-// second report): switched on, its folder is made where the link leads,
-// and the hook rtk writes there (in the distro, where the link is
-// followed) is read back from C:. A link not resolved fails with why.
-func TestRTKWSLFolderIsALink(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("the fake distro runs sh")
-	}
-	_, c := wslLinked(t, "link:.claude /mnt/c/Users/me/.claude\n")
-	// in the distro the link is followed: rtk runs in a home whose
-	// ~/.claude is C:'s
-	inside := filepath.Join(t.TempDir(), "home", "me")
-	if err := os.MkdirAll(inside, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Symlink(filepath.Join(c, ".claude"), filepath.Join(inside, ".claude")); err != nil {
-		t.Fatal(err)
-	}
-	fakeDistroRTK(t, inside)
-	if _, err := InstallRTKIn("Ubuntu-24.04"); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := SetRTK(wslClaude, true); err != nil {
-		t.Fatalf("RTK for Claude Code behind a link: %v", err)
-	}
-	b, _ := os.ReadFile(filepath.Join(c, ".claude", "settings.json"))
-	if !strings.Contains(string(b), "rtk hook claude") {
-		t.Fatalf("no hook in C:'s .claude/settings.json: %s", b)
-	}
-	if a := rtkRow(t, ReadRTK(), wslClaude); !a.On {
-		t.Fatalf("switched on, yet the row is off: %+v", a)
-	}
-}
-
-func TestRTKWSLFolderLinkUnresolved(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("the fake distro runs sh")
-	}
-	wslLinked(t, "link:.claude\n")
-	fakeDistroRTK(t, t.TempDir())
-	if _, err := InstallRTKIn("Ubuntu-24.04"); err != nil {
-		t.Fatal(err)
-	}
-	_, err := SetRTK(wslClaude, true)
-	if err == nil || !strings.Contains(err.Error(), "~/.claude in WSL Ubuntu-24.04 is a link magpie couldn't follow") {
-		t.Fatalf("RTK behind a link not resolved: %v", err)
 	}
 }

@@ -18,7 +18,7 @@ import (
 // 1.7): a package installed with npm install -g beside it is used as it
 // is, and Pi installs no copy of its own. `npm root -g` is the global
 // folder of the Node a terminal runs, and with a Node version manager
-// that folder is the manager's: billion-context installed with fnm's npm
+// that folder is the manager's: a package installed with fnm's npm
 // is in ~/.local/share/fnm/node-versions/<v>/installation/lib/node_modules
 // (macOS: ~/Library/Application Support/fnm/…), where Pi loads it, while
 // magpie looked only in npm's default folders and the Library showed it

@@ -1,9 +1,4 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
-// #2319 (emo172): Library's intro text was held to 640px, so on a wide window
-// RTK's broke off mid-sentence with the RTK card under it running on far
-// past it. Each tab's intro is now as wide as the cards under it (less its
-// 2px sides), at 1100px and 420px, in every language, and nothing on the
-// page goes sideways. No backend: the API is faked here.
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -27,9 +22,6 @@ function server(lang) {
     if (url.pathname === "/api/state") return route.fulfill({ json: { agents: [], profiles: [], settings: { lang, theme: "light" } } });
     if (url.pathname === "/api/plugins") return route.fulfill({ json: { plugins: [] } });
     if (url.pathname === "/api/library") return route.fulfill({ json: lib() });
-    if (url.pathname === "/api/library/rtk") {
-      return route.fulfill({ json: { path: `${HOME}/.local/bin/rtk`, version: "0.51.0", url: "https://www.rtk-ai.app", agents: [{ id: "codex", name: "Codex", icon: "", on: true }], gain: { commands: 42, input: 9000, saved: 8000, pct: 88.9 } } });
-    }
     if (url.pathname === "/api/usage/quotas") return route.fulfill({ json: [] });
     if (url.pathname === "/api/groups") return route.fulfill({ json: { groups: [] } });
     if (url.pathname === "/api/providers") return route.fulfill({ json: { providers: [], gateway: { running: true } } });
@@ -51,7 +43,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
     });
     for (const lang of ["en", "zh", "zh-TW", "ja", "de"]) {
       for (const width of [1100, 420]) {
-        for (const tab of ["rtk", "mcp", "instructions"]) {
+        for (const tab of ["mcp", "instructions"]) {
           await t.test(`${lang} ${width} ${tab}`, async () => {
             const ctx = await browser.newContext({ viewport: { width, height: 800 } });
             await ctx.addInitScript((tab) => { try { localStorage.setItem("magpie.libTab", tab); } catch {} }, tab);
@@ -64,16 +56,12 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
             await page.locator('button[data-view="library"]').click();
             const v = page.locator("#view-library");
             await v.locator(".lib-body > p.lib-intro").waitFor();
-            if (tab === "rtk") await v.locator(".lib-body > .lib-card").first().waitFor();
             const m = await page.evaluate(() => {
               const body = document.querySelector("#view-library .lib-body");
               const intro = body.querySelector(":scope > p.lib-intro");
-              const card = body.querySelector(":scope > .lib-card");
-              const r = (e) => e && e.getBoundingClientRect();
-              const ir = r(intro), br = r(body), cr = r(card);
+              const ir = intro.getBoundingClientRect(), br = body.getBoundingClientRect();
               return {
-                intro: ir.width, body: br.width, card: cr ? cr.width : null,
-                introRight: ir.right, cardRight: cr ? cr.right : null,
+                intro: ir.width, body: br.width,
                 text: intro.textContent,
                 sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
               };
@@ -81,10 +69,6 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
             assert(m.text.length > 20, `${lang} ${tab}: no intro text`);
             // the intro spans the column, less its own 2px sides
             assert(Math.abs(m.intro - (m.body - 4)) <= 1, `${lang} ${width} ${tab}: intro ${m.intro}px in a ${m.body}px column`);
-            if (tab === "rtk") {
-              assert(m.card !== null, "no RTK card");
-              assert(Math.abs(m.introRight - (m.cardRight - 2)) <= 1, `${lang} ${width}: intro ends at ${m.introRight}, the RTK card at ${m.cardRight}`);
-            }
             assert(m.sideways <= 0, `${lang} ${width} ${tab}: the page scrolls sideways by ${m.sideways}px`);
             await ctx.close();
           });

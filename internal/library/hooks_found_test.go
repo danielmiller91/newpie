@@ -42,7 +42,7 @@ func keptCopies(t *testing.T, base string) []string {
 
 // The hooks an agent already runs that magpie didn't give it are listed
 // (@InkCoalW on X), each as what it runs and where; the ones magpie wrote
-// aren't, nor are RTK's (the RTK tab's), and one the library can't keep as
+// aren't, and one the library can't keep as
 // written is said so, to be removed only.
 func TestFoundHooksListed(t *testing.T) {
 	h := sandbox(t)
@@ -59,7 +59,6 @@ func TestFoundHooksListed(t *testing.T) {
       {"matcher": "Edit|Write|MultiEdit", "hooks": [{"type": "command", "command": "prettier --write ."}]},
       {"matcher": "Bash", "hooks": [{"type": "command", "command": "a"}, {"type": "command", "command": "b"}]}
     ],
-    "PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "rtk hook claude"}]}],
     "Notification": [{"hooks": [{"type": "prompt", "prompt": "is it done?"}]}]
   }
 }
@@ -89,9 +88,6 @@ func TestFoundHooksListed(t *testing.T) {
 	}
 	if f := foundBy(fs, "claude", "(prompt)"); f == nil || f.Hook != nil || f.Why != "type" {
 		t.Errorf("a prompt hook: %+v", f)
-	}
-	if f := foundBy(fs, "claude", "rtk hook claude"); f == nil || f.Own != "rtk" {
-		t.Errorf("RTK's hook: %+v", f)
 	}
 	if f := foundBy(fs, "codex", "/usr/local/bin/notify-me.sh --loud"); f == nil || f.Hook == nil || f.Hook.Name != "notify-me" {
 		t.Errorf("codex's: %+v", f)

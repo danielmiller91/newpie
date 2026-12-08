@@ -4629,7 +4629,7 @@ func fail(rw http.ResponseWriter, err error) {
 		out["code"], out["share"] = "share", share.Why
 		out["format"], out["models"] = strconv.Itoa(share.Format), strings.Join(share.Models, ", ")
 	}
-	// an agent's npm update, or RTK's winget, that needed an administrator
+	// an agent's npm update that needed an administrator
 	// and didn't get one, said in the reader's language
 	var admin *agent.AdminError
 	if errors.As(err, &admin) {

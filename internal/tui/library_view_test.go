@@ -28,11 +28,10 @@ func TestLibraryViewKeepsTheRowPicked(t *testing.T) {
 	for i := 0; i < 5; i++ {
 		lib = append(lib, libRow{kind: "found-skill", name: fmt.Sprintf("own-skill-%d", i)})
 	}
-	lib = append(lib, libRow{kind: "rtk", name: "RTK"})
 	// a terminal some thirty lines tall: the skills alone are more than the
 	// page shows at once
 	m := model{w: 120, h: 30, lib: lib, libView: &library.View{Dir: "/x"}}
-	for _, pick := range []string{"skill-10", "own-mcp-0", "own-skill-4", "RTK"} {
+	for _, pick := range []string{"skill-10", "own-mcp-0", "own-skill-4"} {
 		m.lrow = libIndexOf(lib, pick)
 		v := m.viewLibrary()
 		if !strings.Contains(v, "▸ "+pick) {

@@ -200,7 +200,7 @@ async function api(path, body, heads, signal) {
       }[data.share] || t("This is not a routing group shared from magpie: paste its link, or the text from Copy as text");
     }
     // an agent's npm update whose global folder (Program Files) needs an
-    // administrator, or RTK's winget for every user, the prompt declined or
+    // administrator, the prompt declined or
     // not to be had (新v学员 on Discord): what to do, in the reader's language
     if (data?.code === "needs_admin") {
       err.code = data.code;
@@ -8008,10 +8008,7 @@ function shown(x) {
   for (let d = x?.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true;
   return x;
 }
-// advFold makes every Advanced fold, a page's and an editor's (the owner,
-// 11-27: 从根上避免这种垃圾布局; billion-context's had the toolbar's
-// .lib-more class, an inline-flex row, so its summary sat left of its
-// content). Its own block, its summary on a line above what it folds: on
+// advFold makes every Advanced fold, a page's  Its own block, its summary on a line above what it folds: on
 // a page a .list card as wide as the cards above; in an editor (editor)
 // an .inner grid starting where the fields do. open: a value isn't its
 // default, or the reader left it open; keep(open) is told when they fold
