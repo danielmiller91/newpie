@@ -139,5 +139,5 @@ test("notes: an app from before areas gets each entry under its kind", () => {
   assert.equal(withoutAreas(md.replace(/### Routing/, "### 路由")), withoutAreas(md));
   // a heading of another kind stays
   for (const l of ["### Install", "### 安装", "## Routing", "### Routing changes", "### Performance: Responses replies"]) assert.equal(isAreaHeading(l), false, l);
-  for (const l of ["### Routing", "### 资源库", "### other", "### Artifacts"]) assert.equal(isAreaHeading(l), true, l);
+  for (const l of ["### Routing", "### 资源库", "### other"]) assert.equal(isAreaHeading(l), true, l);
 });

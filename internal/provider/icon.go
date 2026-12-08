@@ -400,7 +400,7 @@ func pruneIcons(f file) {
 			}
 		}
 	}
-	for _, name := range slices.Concat(sites, keptPluginIcons(), keptPartnerIcons()) {
+	for _, name := range slices.Concat(sites, keptPluginIcons()) {
 		used[name] = true
 	}
 	ents, _ := os.ReadDir(IconDir())

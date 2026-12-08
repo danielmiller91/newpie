@@ -126,7 +126,6 @@ const usage = `magpie — one place to pick every agent's model
   magpie drive [on [folder=…]|set k=v…|now|off]      the same in Google Drive, signed in with Google (magpie drive help)
 
   magpie library [sync|instructions|mcp|skill]   the instructions, MCP servers and skills written into every agent (magpie library help)
-  magpie artifacts [open <id>|delete <id>] [--json]   the pages agents published through Magpie Artifacts, as Work › Artifacts lists them
 
   magpie providers                list your providers: host, key, models, who uses them
   magpie presets                  the vendors magpie knows: add one with just a key
@@ -677,9 +676,6 @@ func run(args []string) error {
 			if len(args) > 1 && args[1] == "sessions" {
 				return browsermcp.RunSessions(args[2:])
 			}
-			if len(args) > 1 && args[1] == "artifacts" {
-				return browsermcp.RunArtifacts(args[2:])
-			}
 			if len(args) > 1 && args[1] == "settings" {
 				return browsermcp.RunSettings(args[2:])
 			}
@@ -953,8 +949,6 @@ func run(args []string) error {
 		return routeCmd(args[1:])
 	case "sessions":
 		return sessionsCmd(args)
-	case "artifacts", "artifact":
-		return artifactsCmd(args)
 	case "quota", "quotas":
 		return quotaCmd(args)
 	case "status":

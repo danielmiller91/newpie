@@ -405,10 +405,10 @@ const NOTE_ORDER = ["Features", "Improvements", "Performance Improvements", "Bug
 // The release notes name them with ### headings, in English or in the
 // GUI's own words (site/notes.mjs AREAS, which has the same keys in the
 // same order); a line with none goes under Other, last.
-const NOTE_AREAS = ["Routing", "Agents", "Providers", "Plugins", "Usage", "Sessions", "Library", "Masking", "Artifacts", "Settings", "Interface", "Other"];
+const NOTE_AREAS = ["Routing", "Agents", "Providers", "Plugins", "Usage", "Sessions", "Library", "Masking", "Settings", "Interface", "Other"];
 // NOTE_AREAS_ZH are their names in the notes' Chinese, which a page in
 // Traditional Chinese reads too and has no Simplified words for.
-const NOTE_AREAS_ZH = ["路由", "Agent", "供应商", "插件", "用量", "会话", "资源库", "脱敏", "Artifacts", "设置", "界面", "其他"];
+const NOTE_AREAS_ZH = ["路由", "Agent", "供应商", "插件", "用量", "会话", "资源库", "脱敏", "设置", "界面", "其他"];
 // noteArea is the area key a heading's text names, in the notes' languages
 // or the page's own, or ""
 function noteArea(s) {

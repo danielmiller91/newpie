@@ -9,16 +9,11 @@ import (
 	"time"
 
 	"github.com/klauspost/compress/gzip"
-	"github.com/yetone/magpie/internal/artifact"
+	"io/fs"
 )
 
-// readmeMermaid serves the Mermaid a README's diagrams are drawn with
-// (assets/mdmermaid.js), at the address it has always had: the copy that
-// artifact pages load, unpacked as it is asked for and let go after. The
-// window had a second copy of its own, 0.9 MB of every download. A page
-// asks once, so an unchanged file is a 304 without unpacking it.
 func readmeMermaid(rw http.ResponseWriter, r *http.Request) {
-	gz, err := artifact.MermaidGz()
+	gz, err := fs.ReadFile(staticFS(), "mermaid.js.gz")
 	if err != nil {
 		http.Error(rw, err.Error(), http.StatusInternalServerError)
 		return

@@ -22,11 +22,6 @@
 /* Library: two pages turn over the spine */
 .nav-play .l-pg { transform-origin: 0 50%; animation: nm-flip 340ms var(--nm-io) backwards; }
 .nav-play .l-pg2 { animation-delay: 70ms; }
-/* Artifacts: the title bar loads, the brackets open, a slash drops in: </> */
-.nav-play .ar-t { animation: nm-draw 220ms var(--nm-out); }
-.nav-play .ar-l { animation: nm-arL 360ms var(--nm-out); }
-.nav-play .ar-r { animation: nm-arR 360ms var(--nm-out); }
-.nav-play .ar-s { animation: nm-slashIn 360ms var(--nm-out); }
 /* Providers: the key goes in, turns half a turn, turns back, comes out */
 .nav-play .k-key { animation: nm-kIn 420ms var(--nm-out); }
 .nav-play .k-bit { transform-origin: 50% 0; animation: nm-kTurn 420ms var(--nm-io); }

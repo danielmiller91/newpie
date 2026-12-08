@@ -6,16 +6,13 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"reflect"
-	"regexp"
 	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
-	"github.com/yetone/magpie/internal/artifact"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
 )
@@ -361,15 +358,6 @@ func TestARetiredAnswerGoesOnToTheNextModel(t *testing.T) {
 	s := openAIUp(t, o)
 	b := otherUp(t)
 	clockAt(t, speechBefore)
-	dir := t.TempDir()
-	was := artifact.Dir
-	artifact.Dir = func() string { return dir }
-	t.Cleanup(func() { artifact.CloseDBs(); artifact.Dir = was })
-	h := lanGuard(s.Handler())
-	id := publishFor(t, h, map[string]any{"tts": map[string]any{}, "dictation": map[string]any{}})
-	tok := shellTokenOf(t, h, id)
-	call := httptest.NewRequest("POST", "/call", nil)
-	call.RemoteAddr, call.Host = "127.0.0.1:50001", "127.0.0.1:3425"
 
 	o.retire(openAIWords, "gpt-4o-mini-tts", "whisper-1")
 	forget := func() {
@@ -386,14 +374,6 @@ func TestARetiredAnswerGoesOnToTheNextModel(t *testing.T) {
 			return code == 200, string(body)
 		}},
 		{"read-aloud", "voxtral-tts", func() (bool, any) { w := chatSpeak(s); return w.Code == 200, w.Body }},
-		{"a page's tts", "voxtral-tts", func() (bool, any) {
-			code, body, ec := ttsCall(h, id, map[string]any{"t": tok, "text": "Hi."})
-			return code == 200, ec + string(body)
-		}},
-		{"a call speaks", "voxtral-tts", func() (bool, any) {
-			v := s.synthesizeCallTTS(call, "Hi.", "", "German")
-			return v.audio != "", v.why
-		}},
 		{"Quick check speaks", "voxtral-tts", func() (bool, any) {
 			c := s.CheckPipeline(context.Background(), PipelineSpeech)
 			return c.OK && c.Model == "b/voxtral-tts", c
@@ -404,14 +384,6 @@ func TestARetiredAnswerGoesOnToTheNextModel(t *testing.T) {
 			return code == 200, body
 		}},
 		{"voice input", "whisper-large-v3", func() (bool, any) { w := chatHear(t, s); return w.Code == 200, w.Body }},
-		{"a page's dictation", "whisper-large-v3", func() (bool, any) {
-			code, body, ec := hearCall(h, id, tok, voice)
-			return code == 200, ec + string(body)
-		}},
-		{"a call hears", "whisper-large-v3", func() (bool, any) {
-			text, err := s.transcribeCallAudio(call, silentWAV(1e8), "audio/wav", "de")
-			return err == nil && text != "", err
-		}},
 		{"Quick check hears", "whisper-large-v3", func() (bool, any) {
 			c := s.CheckPipeline(context.Background(), PipelineTranscription)
 			return c.OK && c.Model == "b/whisper-large-v3", c
@@ -648,61 +620,6 @@ func TestOpenAIAloneHasNoSpeechAfterTheDay(t *testing.T) {
 	}
 }
 
-// The bar of an artifact's call reads what a call says of a voice OpenAI
-// ended (callSaid in shell.js), to say it short and in the viewer's language.
-func TestCallBarReadsAnEndedVoice(t *testing.T) {
-	js, err := os.ReadFile("../artifact/shell.js")
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, src, _ := strings.Cut(string(js), "var ended = /")
-	src, _, _ = strings.Cut(src, "/.exec(")
-	reads := regexp.MustCompile(src)
-	o := newEndedAI("gpt-6", "tts-1")
-	s := openAIUp(t, o)
-	otherUp(t)
-	clockAt(t, speechAfter)
-	o.retire(openAIWords, "tts-1")
-	said := func() string {
-		t.Helper()
-		v := s.synthesizeCallTTS(httptest.NewRequest("POST", "http://127.0.0.1/", nil), "Hi.", "", "")
-		if v.why == nil {
-			t.Fatal("it spoke")
-		}
-		return v.why.msg
-	}
-	pickSpeech(t, "", "openai/tts-1")
-	if m := reads.FindStringSubmatch(said()); m == nil || m[1] != "tts-1" || m[2] != provider.SpeechEndsOn || m[3] == "" {
-		t.Errorf("picked, with another: %q in %q", m, said())
-	}
-	if err := provider.Delete("b"); err != nil {
-		t.Fatal(err)
-	}
-	if m := reads.FindStringSubmatch(said()); m == nil || m[1] != "tts-1" || m[2] != provider.SpeechEndsOn || m[3] != "" {
-		t.Errorf("picked, with no other: %q in %q", m, said())
-	}
-	pickSpeech(t, "", "")
-	if got := said(); strings.Count(string(js), `"`+got+`": "`) != 5 {
-		t.Errorf("not in the words of all five languages: %q", got)
-	}
-	// nor is there one Automatic takes, but one to pick: the call bar's words
-	// for it, and Quick check's (#6589)
-	page, err := os.ReadFile("../gui/assets/i18n.js")
-	if err != nil {
-		t.Fatal(err)
-	}
-	deepSeekKey(t)
-	picks := []string{said(), autoNone[catalog.ServesSpeech], autoNone[catalog.ServesTranscription]}
-	if picks[0] != speechEndedPick {
-		t.Errorf("with DeepSeek's to pick: %q", picks[0])
-	}
-	for _, words := range append(picks, speechEndedSaid) {
-		if n, m := strings.Count(string(js), `"`+words+`": "`), strings.Count(string(page), `"`+words+`": "`); n != 5 || m != 5 {
-			t.Errorf("in %d languages of the call bar's and %d of Quick check's: %q", n, m, words)
-		}
-	}
-}
-
 // What the Speech rows say: the last day of the user's own pick; for
 // Automatic only when nothing set up would take over; nothing for a
 // group, for Off, or once another vendor is added.
@@ -805,58 +722,5 @@ func openAIHas(t *testing.T, models ...string) {
 	fresh(t)
 	if err := provider.Save(provider.Provider{ID: "openai", Name: "OpenAI", Key: "key", Chat: "https://api.openai.com/v1", Models: models}); err != nil {
 		t.Fatal(err)
-	}
-}
-
-// callSpeaksWith is the model a page's call speaks with, named being the one
-// the page asks for; "" when it starts in turns.
-func callSpeaksWith(named string) string {
-	if to := callRealtimeTarget(httptest.NewRequest(http.MethodPost, "http://127.0.0.1/a/x/_api/call", nil), named); to != nil {
-		return to.Display
-	}
-	return ""
-}
-
-// A page's call speaks with the first realtime model OpenAI still serves; the
-// one the page named is kept past its day, and with none left the call starts
-// in turns.
-func TestCallVoicePassesOverAnEndedModel(t *testing.T) {
-	openAIHas(t, "gpt-6", "gpt-4o-realtime-preview", "gpt-realtime", "gpt-realtime-2.1")
-	for _, tc := range []struct{ when, want string }{
-		{"2026-05-06T12:00:00Z", "openai/gpt-4o-realtime-preview"},
-		{"2026-05-07T00:00:00Z", "openai/gpt-realtime"},
-		{"2027-01-19T23:59:59Z", "openai/gpt-realtime"},
-		{"2027-01-20T00:00:00Z", "openai/gpt-realtime-2.1"},
-		{"2027-01-21T12:00:00Z", "openai/gpt-realtime-2.1"},
-	} {
-		clockAt(t, tc.when)
-		if got := callSpeaksWith(""); got != tc.want {
-			t.Errorf("%s: a call speaks with %q, want %s", tc.when, got, tc.want)
-		}
-		if got := callSpeaksWith("openai/gpt-realtime"); got != "openai/gpt-realtime" {
-			t.Errorf("%s: gpt-realtime named, %q taken", tc.when, got)
-		}
-	}
-	openAIHas(t, "gpt-6", "gpt-realtime")
-	clockAt(t, "2027-01-20T12:00:00Z")
-	if got := callSpeaksWith(""); got != "" {
-		t.Errorf("with gpt-realtime alone, its day come: %q", got)
-	}
-}
-
-// Nor does it speak with a realtime model that only transcribes, reads aloud
-// or translates, though it comes first.
-func TestCallVoicePassesOverOneThatDoesNotTalk(t *testing.T) {
-	clockAt(t, "2026-12-24T12:00:00Z")
-	for _, id := range []string{"gpt-realtime-whisper", "gpt-realtime-translate", "qwen3-asr-flash-realtime", "qwen3-tts-flash-realtime",
-		"paraformer-realtime-v2", "elevenlabs/scribe-v2-realtime", "inworld/inworld-tts-2-realtime"} {
-		openAIHas(t, "gpt-6", id)
-		if got := callSpeaksWith(""); got != "" {
-			t.Errorf("a call speaks with %s", got)
-		}
-		openAIHas(t, "gpt-6", id, "gpt-realtime-2.1")
-		if got := callSpeaksWith(""); got != "openai/gpt-realtime-2.1" {
-			t.Errorf("after %s: a call speaks with %q, want gpt-realtime-2.1", id, got)
-		}
 	}
 }

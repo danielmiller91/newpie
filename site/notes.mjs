@@ -36,7 +36,6 @@ export const AREAS = [
   { key: "Sessions", zh: "会话", prefixes: ["sessions", "session", "chat page", "chat"], words: /\bsessions?\b/i },
   { key: "Library", zh: "资源库", prefixes: ["library", "memory", "mcpauth", "mcp router", "mcp", "hub", "skillscan", "skills", "instructions", "search", "web search", "transcribe"], words: /\blibrary\b|\bMCP\b|\bskills?\b|\bmemory\b|\bhooks?\b/i },
   { key: "Masking", zh: "脱敏", prefixes: ["redact", "pii", "masking", "imgmask", "maskrec", "privacy"], words: /\bmask(?:ing|ed)?\b|\bredact/i },
-  { key: "Artifacts", zh: "Artifacts", prefixes: ["artifacts", "artifact"], words: /\bartifacts?\b/i },
   { key: "Settings", zh: "设置", prefixes: ["settings", "update", "updates", "whatsnew", "what's new", "sync", "davsync", "backup", "alerts", "tray", "cli", "notes", "i18n"], words: /\bsettings\b|\bwhat's new\b|\bupdates?\b|\btray\b/i },
   { key: "Interface", zh: "界面", prefixes: ["gui", "web", "panel", "edit", "names", "tui", "ui", "theme"], words: null },
   { key: "Other", zh: "其他", prefixes: [], words: null },

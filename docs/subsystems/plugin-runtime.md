@@ -120,7 +120,7 @@ as" (#3897).
   (`data-feature="sessions"`) and Privacy's Agents' session history are its
   `settings.js`, loaded after app.js and drawn whether it is on or off.
 - **Library** (`plugins/library`, `Client: i18n.js, shared.css,
-  library.css, artifacts.js, client.js`): the page that was `library.js`. Its code runs at `mount`
+  library.css, client.js`): the page that was `library.js`. Its code runs at `mount`
   only, where it wires its listeners (the dialog's backdrop and Escape,
   focus and visibility reading it again, its lists' scroll), since the
   script is in before app.js. Its hooks: `open` and `relang` read

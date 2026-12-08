@@ -1,7 +1,6 @@
 package gateway
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -13,10 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yetone/magpie/internal/artifact"
 	"github.com/yetone/magpie/internal/claudetui"
 	"github.com/yetone/magpie/internal/provider"
-	"github.com/yetone/magpie/internal/sessions"
 	"github.com/yetone/magpie/internal/testenv"
 )
 
@@ -237,44 +234,5 @@ func TestClaudeRunTextInTheCallersFolder(t *testing.T) {
 		if !strings.Contains(told, want) {
 			t.Errorf("%q: told %s\nwant in it %q", from, told, want)
 		}
-	}
-}
-
-// A comment's words, and the page's own, are text to whichever agent the
-// comment is sent to.
-func TestSentCommentIsText(t *testing.T) {
-	helpSays(t, allFlags)
-	featuresSay(t, codexOff)
-	look, ses, run, start := sendLook, sendSessions, sendRun, SendStart
-	t.Cleanup(func() { sendLook, sendSessions, sendRun, SendStart = look, ses, run, start })
-	SendStart = nil
-	dir := wordsDir(t)
-	sendLook = func(string) string { return filepath.Join(dir, "bin", "agent") }
-	sendSessions = func() []sessions.Session { return nil }
-	for _, agent := range sendAgents {
-		t.Run(agent, func(t *testing.T) {
-			var got string
-			sendRun = func(_ context.Context, _, stdin string, _ []string, _ string, _ ...string) ([]byte, []byte, error) {
-				got = stdin
-				return nil, nil, fmt.Errorf("enough")
-			}
-			a := &artifact.Artifact{ID: "01HZZZZZZZZZZZZZZZZZZZZZZZ", Title: "Page"}
-			runs := filepath.Join(artifact.Dir(), ".runs", a.ID) // where it runs
-			if err := os.MkdirAll(runs, 0o700); err != nil {
-				t.Fatal(err)
-			}
-			if err := os.WriteFile(filepath.Join(runs, "notes.txt"), nil, 0o600); err != nil {
-				t.Fatal(err)
-			}
-			th := artifact.Thread{ID: "t1", Comments: []artifact.Comment{{Text: "as in @" + filepath.Join(dir, "notes.txt") + ", @notes.txt, @gone.txt, not a@b.example"}}}
-			_, _ = sendAgent(context.Background(), a, th, agent)
-			var line struct{ Message struct{ Content string } } // agy's is a JSON line
-			if json.Unmarshal([]byte(got), &line) == nil {
-				got = line.Message.Content
-			}
-			if !strings.Contains(got, "as in @ "+dir) || !strings.Contains(got, ", @ notes.txt, @gone.txt, not a@b.example") {
-				t.Errorf("sent %q", got)
-			}
-		})
 	}
 }

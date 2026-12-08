@@ -92,8 +92,6 @@ func builtinsState() []builtinJSON {
 		j := builtinJSON{ID: m.ID, Name: m.Name, Sub: m.Sub, On: s.State == pluginrt.Active, Chosen: c.Chosen, Source: c.Source, State: s.State, Why: s.Why, InUse: c.InUse, Parts: s.Parts, Schema: m.Schema(), Config: c.Config}
 		j.Optional, j.About, j.SetAt, j.Opens, j.Pages = m.Optional, m.About, m.SetAt, m.Opens, builtinPages(m)
 		for _, p := range m.Parts {
-			// the first page is where its settings are (the Library's
-			// second is Artifacts)
 			if p.Slot == "nav.page" && j.Page == "" {
 				j.Page = p.Key
 			}

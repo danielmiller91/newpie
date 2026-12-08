@@ -3,7 +3,6 @@ package gateway
 import (
 	"bytes"
 	"context"
-	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -19,7 +18,6 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/yetone/magpie/internal/artifact"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
@@ -774,47 +772,5 @@ func TestDeepSeekAudioIsNoChatModel(t *testing.T) {
 		if code, _, got := postSpeech(t, s, path, body); code == 200 {
 			t.Errorf("%s answered as deepseek-tts: %s", path, got)
 		}
-	}
-}
-
-// The pages an agent makes: a phrase dictated in Chromium, a line read
-// aloud and a call's voice all go through DeepSeek with the same models,
-// each sound under its own type.
-func TestDeepSeekServesPages(t *testing.T) {
-	noAgents(t)
-	s, d := deepSeekUp(t)
-	dir := t.TempDir()
-	was := artifact.Dir
-	artifact.Dir = func() string { return dir }
-	t.Cleanup(func() { artifact.CloseDBs(); artifact.Dir = was })
-	h := lanGuard(s.Handler())
-
-	id := publishFor(t, h, map[string]any{"dictation": map[string]any{}})
-	webm := chromeWebM(t)
-	code, body, ec := hearCall(h, id, shellTokenOf(t, h, id), webm, "X-Magpie-Language", "es-MX", "X-Magpie-Version", "1")
-	if code != 200 || !strings.Contains(string(body), "Hello from the magpie.") {
-		t.Fatalf("dictation: %d %s %s", code, ec, body)
-	}
-	reqs := d.asked()
-	if len(reqs) != 1 {
-		t.Fatalf("dictation: DeepSeek was asked %d times", len(reqs))
-	}
-	if _, audio := formOf(t, reqs[0].header.Get("Content-Type"), reqs[0].body); !bytes.HasPrefix(audio, []byte("OggS")) {
-		t.Fatalf("dictation: DeepSeek was sent %.40q", audio)
-	}
-
-	id = publishFor(t, h, map[string]any{"tts": map[string]any{}})
-	if code, body, ec := ttsCall(h, id, map[string]any{"t": shellTokenOf(t, h, id), "text": "Hello.", "voice": "airy"}); code != 200 || !bytes.Equal(body, tidyWAV()) {
-		t.Fatalf("tts: %d %s, %q", code, ec, body)
-	}
-	call := httptest.NewRequest("POST", "http://127.0.0.1/", nil)
-	if v := s.synthesizeCallTTS(call, "Hi.", "", "German"); v.why != nil || v.mime != "audio/wav" || v.audio != base64.StdEncoding.EncodeToString(tidyWAV()) {
-		t.Fatalf("a call's voice: %+v", v)
-	}
-	if text, err := s.transcribeCallAudio(call, webm, "audio/webm;codecs=opus", "de"); err != nil || text != "Hello from the magpie." {
-		t.Fatalf("a call's words: %q %v", text, err)
-	}
-	if reqs := d.asked(); len(reqs) != 3 {
-		t.Fatalf("DeepSeek was asked %d times", len(reqs))
 	}
 }

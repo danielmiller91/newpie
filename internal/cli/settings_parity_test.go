@@ -237,19 +237,6 @@ var cliForRoute = map[string]string{
 	"POST /api/settings/update-mirror":     "magpie update mirror",
 	"POST /api/settings/unmasked-projects": "magpie settings unmasked-projects",
 	"POST /api/sync":                       "magpie sync",
-	"GET /api/artifacts":                   "magpie artifacts",
-	"POST /api/artifacts/meta":             "magpie artifacts rename",
-	"POST /api/artifacts/duplicate":        "magpie artifacts duplicate",
-	"POST /api/artifacts/clear":            "magpie artifacts clear",
-	"POST /api/artifacts/delete":           "magpie artifacts delete",
-	"POST /api/artifacts/share":            "magpie artifacts share",
-	"POST /api/artifacts/unshare":          "magpie artifacts unshare",
-	"POST /api/artifacts/lan":              "magpie artifacts share",
-	"POST /api/artifacts/owner-link":       "magpie artifacts open-shared",
-	"POST /api/artifacts/new":              "magpie artifacts new",
-	"POST /api/artifacts/import":           "magpie artifacts import",
-	"POST /api/artifacts/share-site":       "magpie artifacts share-site",
-	"POST /api/artifacts/share-access":     "magpie artifacts share-access",
 	"GET /api/davsync":                     "magpie webdav",
 	"POST /api/backup/export":              "magpie backup",
 	"POST /api/backup/import":              "magpie restore",
@@ -436,7 +423,6 @@ var notYet = map[string]string{
 	"POST /api/settings/minimax-checkin":         S2, // api.go
 	"POST /api/settings/panel-shortcut":          W,  // api.go
 	"POST /api/settings/page-reader":             S2, // api.go
-	"POST /api/settings/panel-art":               W,  // api.go: the tray panel's Artifacts tab, turned off from the tab's menu
 	"POST /api/settings/plain-names":             S2, // api.go
 	"POST /api/settings/plugin-checkin":          S2, // api.go
 	"POST /api/settings/relay-checkin":           S2, // api.go
@@ -673,8 +659,6 @@ var notYet = map[string]string{
 	"POST /api/keys/{action}":                    P,  // providers.go
 	"POST /api/login/{action}":                   P,  // providers.go
 	"POST /api/open":                             W,  // providers.go
-	"POST /api/page":                             W,  // providers.go
-	"POST /api/partner":                          P,  // providers.go
 	"POST /api/providers/arrange":                W,  // providers.go
 	"POST /api/providers/groups":                 W,  // provgroups.go: the Providers page's own groups, how it shows the list
 	"POST /api/providers/groups/fold":            W,  // provgroups.go: one of them folded or open

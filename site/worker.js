@@ -20,17 +20,6 @@
 //                          Both take ?lang=zh for the notes in Chinese, where a
 //                          release has them (below its <!-- lang:zh --> marker);
 //                          any other lang, or none, is the English alone.
-//   /api/partners          {partners: [...]}: the add sheet's and the Plugins
-//                          page's Partners (partners.js),
-//                          their website and key links through /go
-//   /api/scores            how capable each model is, for magpie's Dynamic
-//                          groups (scores.mjs): made from Arena's boards once
-//                          a day; 503 until the first one is
-//   /go/<id>/keys[/<region>], /go/<id>/site[/<region>]
-//                          a partner's key page or website, counted
-//   /go/<id>/home, /go/<id>/readme
-//                          a sponsor's link from the home page or the
-//                          READMEs (sponsors.js), counted
 //   /api/icon?url=<https URL>
 //                          a picture a plugin, market or import link names,
 //                          fetched here so its host sees Cloudflare, not the
@@ -69,12 +58,6 @@
 //                          until a language is picked on the page (the lang
 //                          cookie). /zh-tw/'s docs links go to the Chinese
 //                          docs, /de/'s to English.
-//   /api/shares, /api/shares/<id>
-//                          shared artifacts: sharing a page, updating and
-//                          taking one down (shares.js). The pages are at
-//                          magpieusercontent.com/a/<id>, which answers these
-//                          too and nothing else; a.magpieusercontent.com
-//                          serves their files. /a/<id> here goes there.
 //   /g/<id>, /groups, /api/groups, /api/groups/<id>, /api/groups/report,
 //   /api/groups/like       shared routing groups: a group's page and the
 //                          gallery, and sharing, listing, counting and
@@ -94,22 +77,16 @@
 // Everything else is the static site in public/.
 
 import { LANGS } from "./i18n.js";
-import { PARTNERS } from "./partners.js";
-import { SPONSORS } from "./sponsors.js";
 import { serve as serveFile, held, onR2, mirror, githubFile } from "./files.js";
 import { handle as pluginStats, prune as prunePlugins } from "./pluginstats.js";
 import { page as pluginPage } from "./pluginpage.js";
 import { ICON_MAX, imageType, pictureHeaders } from "./picture.js";
-import { api as shareAPI, page as sharePage, content as shareContent, oembed as shareOEmbed, prune as pruneShares, moved as shareMoved, PAGES as SHARE_PAGES, CONTENT as SHARE_HOST } from "./shares.js";
 import { api as groupAPI, page as groupPage, prune as pruneGroups } from "./groups.js";
 import { api as libraryAPI, page as libraryPage, prune as pruneLibrary } from "./libshares.js";
-import { api as liveAPI, ShareLive } from "./live.js";
 import { page as cardPage, ogImage as cardPicture, deckPage } from "./cards.js";
 import { withoutAreas } from "./notes.mjs";
 import { keep as keepScores, table as scoreTable } from "./scores.mjs";
 
-// each shared page's data and room (live.js)
-export { ShareLive };
 
 const REPO = "yetone/magpie-releases";
 const SITE = "https://usemagpie.ai";
@@ -135,39 +112,14 @@ const MOVED = { "/docs/mcp-hub": "/docs/mcp-router", "/docs/zh/mcp-hub": "/docs/
 // the languages the docs are written in besides English
 const DOC_LANGS = ["zh", "ja"];
 
-// shares answers a shared page and what it and its magpie ask, or null for
-// another path
-async function shares(req, env, ctx, url) {
-  if (url.pathname === "/api/oembed") return shareOEmbed(req, env);
-  if (url.pathname.startsWith("/api/visitors") || url.pathname.startsWith("/api/shares/")) {
-    const got = await liveAPI(req, env, ctx);
-    if (got) return got;
-  }
-  // a path neither knows (a malformed id, an unknown call) is a 404,
-  // not a Worker exception
-  if (url.pathname === "/api/shares" || url.pathname.startsWith("/api/shares/"))
-    return (await shareAPI(req, env, ctx)) || Response.json({ error: "no such call" }, { status: 404 });
-  return url.pathname.startsWith("/a/") ? sharePage(req, env) : null;
-}
 
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    const gone = shareMoved(req);
-    if (gone) return gone;
-    // shared artifacts' files have a host that serves nothing else, and
-    // their pages a domain with none of the site's own on it
-    if (url.hostname === SHARE_HOST) return shareContent(req, env);
-    if (url.hostname === new URL(SHARE_PAGES).hostname) {
-      if (url.pathname === "/") return Response.redirect(SITE, 302);
-      return (await shares(req, env, ctx, url)) || new Response("not found\n", { status: 404 });
-    }
     if (url.hostname.startsWith("www.")) {
       url.hostname = url.hostname.slice(4);
       return Response.redirect(url.toString(), 301);
     }
-    const share = await shares(req, env, ctx, url);
-    if (share) return share;
     if (url.pathname === "/api/groups" || url.pathname.startsWith("/api/groups/")) return groupAPI(req, env, ctx);
     if (url.pathname.startsWith("/g/") || url.pathname === "/groups" || url.pathname === "/groups/") {
       const got = await groupPage(req, env);
@@ -208,28 +160,6 @@ export default {
       // who asks decides which release it is, so nothing between keeps one
       // for the other
       return json({ ...(await fromR2(ctx, env, got.rel)), notes: inLang(got.rel.notes, lang) }, 200, { ...cacheFor(got), Vary: "User-Agent" });
-    }
-    if (url.pathname === "/api/partners") {
-      const now = Date.now();
-      if (PARTNERS.some((p) => live(p, now)) && Math.random() < 1 / FETCH_SAMPLE)
-        ctx.waitUntil(capture("magpie partners fetch", { weight: FETCH_SAMPLE, country: country(req) }));
-      return json({ partners: served(PARTNERS, now) }, 200, { "Cache-Control": "public, max-age=600" });
-    }
-    if (url.pathname === "/api/scores") {
-      const got = await scoreTable(env);
-      if (!got) return json({ error: "no model scores yet" }, 503, NO_STORE);
-      return json(got, 200, { "Cache-Control": "public, max-age=3600" });
-    }
-    if (url.pathname.startsWith("/go/")) {
-      let id, what, region, to, counted;
-      try {
-        [, , id, what, region] = url.pathname.split("/").map(decodeURIComponent);
-        if ((to = goTarget(PARTNERS, id, what, region))) counted = ["magpie partner go", { id, what, region: region || "", slot: PARTNERS.find((p) => p.id === id).plugin ? "plugins" : "providers" }];
-        else if (region === undefined && (to = sponsorTarget(SPONSORS, id, what))) counted = ["magpie sponsor go", { id, where: what }];
-      } catch {}
-      if (!to) return new Response("not found\n", { status: 404 });
-      if (req.method === "GET") ctx.waitUntil(capture(counted[0], { ...counted[1], country: country(req) }));
-      return new Response(null, { status: 302, headers: { Location: to, "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/api/notes") {
       const got = await releases(ctx, env);
@@ -330,80 +260,16 @@ export default {
       ctx.waitUntil(keepLedger(env, Date.now()).catch((e) => console.log("ledger", String(e))).then(() => keepDaily(env, Date.now())));
       ctx.waitUntil(keepScores(env, Date.now()).catch((e) => console.log("scores", String(e))));
       ctx.waitUntil(prunePlugins(env));
-      ctx.waitUntil(pruneShares(env).catch((e) => console.log("shares", String(e))));
       ctx.waitUntil(pruneGroups(env).catch((e) => console.log("groups", String(e))));
       ctx.waitUntil(pruneLibrary(env).catch((e) => console.log("library", String(e))));
     }
   },
 };
 
-// A partner's reach and clicks are counted here, not in the app: the app's
-// own counts (provider.CountPartner) go only from users who let the stats
-// go, and these are what the server sees anyway. /api/partners hands out
-// each partner's website and key page as a /go link, which counts the
-// click (event "magpie partner go") and sends the browser on. Each app
-// fetches the list every six hours, so the fetches tell how many apps a
-// partner can be seen in: one in FETCH_SAMPLE is sent, as "magpie partners
-// fetch" with weight FETCH_SAMPLE (sum it), and only while someone is
-// listed. No id, address or account goes: a country, at most.
-const FETCH_SAMPLE = 10;
-const GO = "https://usemagpie.ai/go/";
 const POSTHOG = "https://us.i.posthog.com/i/v0/e/";
 // the Magpie project's PostHog key, as the app's (internal/stats): it can
 // send events and read nothing
 const POSTHOG_KEY = "phc_nyDyYyrUTRGvNq5U7FBesCyM2j4GdKeqGp8ko7DBerTC";
-
-// live reports whether a partner's term includes now.
-function live(p, now) {
-  return (!p.from || Date.parse(p.from) <= now) && (!p.until || now < Date.parse(p.until));
-}
-
-// served is the list the app gets: those whose term hasn't ended (an
-// ended one stays in partners.js, so the /go links of providers added from
-// it keep working), with their website and key page as /go links. A
-// website's own host goes beside it as siteHost, for the editor's link to
-// read (www.kimi.com, not usemagpie.ai).
-export function served(list, now) {
-  const go = (p, what, r) => GO + [p.id, what, r && r.id].filter(Boolean).map(encodeURIComponent).join("/");
-  const host = (u) => { try { return new URL(u).host; } catch { return ""; } };
-  const linked = (o, p, r) => ({ ...o, ...(o.website && { website: go(p, "site", r), siteHost: host(o.website) }), ...(o.keysUrl && { keysUrl: go(p, "keys", r) }) });
-  return list
-    .filter((p) => !p.until || now < Date.parse(p.until))
-    .map((p) => ({ ...linked(p, p), ...(p.regions && { regions: p.regions.map((r) => linked(r, p, r)) }) }));
-}
-
-// goTarget is where a /go link sends the browser: the partner's own key
-// page or website, the region's where it has one. Only partners.js's own
-// addresses, never one the link names. It says it came from magpie, as
-// ref=magpie, unless the address names a ref of its own (a referral code).
-export function goTarget(list, id, what, region) {
-  const p = list.find((x) => x.id === id);
-  const field = what === "keys" ? "keysUrl" : what === "site" ? "website" : "";
-  if (!p || !field) return "";
-  if (!region) return fromMagpie(p[field] || "");
-  const r = (p.regions || []).find((x) => x.id === region);
-  return r ? fromMagpie(r[field] || p[field] || "") : "";
-}
-
-// sponsorTarget is where a sponsor's /go link sends the browser: the link
-// sponsors.js has for that place, as it is (its own ref is how the sponsor
-// counts us).
-export function sponsorTarget(list, id, where) {
-  const s = list.find((x) => x.id === id);
-  if (!s || (where !== "home" && where !== "readme")) return "";
-  return s[where] || "";
-}
-
-function fromMagpie(to) {
-  if (!to) return "";
-  try {
-    const u = new URL(to);
-    if (!u.searchParams.has("ref")) u.searchParams.set("ref", "magpie");
-    return u.toString();
-  } catch {
-    return to;
-  }
-}
 
 // client says whether a browser asked, or a command (curl, wget, a script).
 function client(req) {
@@ -519,8 +385,7 @@ export async function relay(req, url) {
 // errors, and a session recording with every input masked and every
 // [data-no-record] element left out (the contributors table's ~47,000
 // elements and the replay's canvas, which would otherwise be copied whole
-// at load and again at every change, at a cost a visitor feels), and which of
-// the home page's sponsor cards came on screen (index.html); the recording
+// at load and again at every change, at a cost a visitor feels). The recording
 // and the rest of the project's settings come from its remote config, so
 // flags aren't turned off. Nothing is loaded under Do Not Track or Global
 // Privacy Control. Its project is the daily count's.

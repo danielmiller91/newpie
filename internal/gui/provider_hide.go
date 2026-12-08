@@ -19,15 +19,9 @@ import (
 // sign-in's name, and a preset's own addresses (api.deepseek.com).
 
 type vendorTables struct {
-	gen   uint64
 	hosts map[string]bool
 	words map[string]bool
 }
-
-var (
-	vendorMu    sync.RWMutex
-	vendorCache *vendorTables
-)
 
 // vendorsInChinese are what vendors of presets are called in Chinese: a
 // provider named 火山方舟 (Volcengine Ark as the page names it) or 智谱 GLM
@@ -41,9 +35,9 @@ var vendorsInChinese = []string{
 }
 
 func presetURLs(pr provider.PresetDef) []string {
-	out := []string{pr.Chat, pr.Responses, pr.Anthropic, pr.Decide, pr.Website, pr.KeysURL, pr.SiteHost}
+	out := []string{pr.Chat, pr.Responses, pr.Anthropic, pr.Decide, pr.Website, pr.KeysURL}
 	for _, r := range pr.Regions {
-		out = append(out, r.Chat, r.Responses, r.Anthropic, r.Decide, r.Website, r.KeysURL, r.SiteHost)
+		out = append(out, r.Chat, r.Responses, r.Anthropic, r.Decide, r.Website, r.KeysURL)
 	}
 	return out
 }
@@ -63,47 +57,17 @@ func addPresetVendor(pr provider.PresetDef, hosts, words map[string]bool) {
 	}
 }
 
-// vendors returns the hosts and vendor words of every built-in and partner
-// preset, rebuilt only when partner presets change (chen on Discord:
-// sponsored partners such as WandAPI were masked because sync.OnceValue
-// read only static built-in presets).
-func vendors() *vendorTables {
-	gen := provider.PartnerGen()
-	vendorMu.RLock()
-	if c := vendorCache; c != nil && c.gen == gen {
-		vendorMu.RUnlock()
-		return c
-	}
-	vendorMu.RUnlock()
-	vendorMu.Lock()
-	defer vendorMu.Unlock()
-	// PartnerPresets may trigger initial loadPartners() and bump PartnerGen.
-	partners := provider.PartnerPresets()
-	gen = provider.PartnerGen()
-	if c := vendorCache; c != nil && c.gen == gen {
-		return c
-	}
+var vendors = sync.OnceValue(func() *vendorTables {
 	hosts := map[string]bool{}
 	words := map[string]bool{"custom": true}
 	for _, pr := range provider.Presets() {
 		addPresetVendor(pr, hosts, words)
 	}
-	for _, pr := range partners {
-		addPresetVendor(pr, hosts, words)
-	}
-	c := &vendorTables{gen: gen, hosts: hosts, words: words}
-	vendorCache = c
-	return c
-}
+	return &vendorTables{hosts: hosts, words: words}
+})
 
-// presetHosts are every preset's (and partner's) hosts: a custom provider
-// pointed at api.openai.com or a partner's host doesn't hide it, lest
-// every occurrence on the page is hidden with it.
 func presetHosts() map[string]bool { return vendors().hosts }
 
-// vendorWords are the words every preset (and partner) is called by, from
-// its id, its names and its hosts, in lower case: "opencode" and "go" of
-// OpenCode Go, "azure" of Azure OpenAI, "wandapi" of WandAPI.
 func vendorWords() map[string]bool { return vendors().words }
 
 // nameWords are a name's words in lower case: its runs of letters and of

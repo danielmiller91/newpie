@@ -91,7 +91,7 @@ let featuresOff = new Set(window.bootPrefs?.featuresOff || []);
 // out of the window and the panel's tabs, by the server's word (boot.js,
 // then /api/settings); usefor.js redraws on a change, and draws the rest
 let useForOff = new Set(window.bootPrefs?.useForHidden || []);
-const USEFOR_TABS = { art: "artifacts", stats: "usage", routing: "routing" };
+const USEFOR_TABS = { stats: "usage", routing: "routing" };
 const featureSel = () => [...featuresOff].map((id) => `[data-feature~="${id}"]`).join(",");
 const featureHides = (n) => { const sel = featureSel(); return !!sel && !!n?.closest(sel); };
 function featureStyle() {
@@ -364,10 +364,6 @@ const CHECK = "m3.5 8.5 3 3 6-7";
 const CROSS = "M4.5 4.5l7 7M11.5 4.5l-7 7";
 const PLUS = "M8 3.5v9M3.5 8h9";
 const HEART = "M8 13.2S2.5 9.9 2.5 6.1A2.8 2.8 0 0 1 8 5a2.8 2.8 0 0 1 5.5 1.1C13.5 9.9 8 13.2 8 13.2Z";
-// Become a sponsor: usemagpie.ai with the address to write to open, as a
-// mailto: does nothing on a computer with no mail app
-const SPONSOR_URL = "https://usemagpie.ai/#become-a-sponsor";
-const askSponsor = () => (web ? window.open(SPONSOR_URL, "_blank", "noopener") : api("open", { url: SPONSOR_URL }).catch(() => {}));
 const OUT = "M6.5 3.5h-3v9h9v-3M9 3.5h3.5V7M12.5 3.5 7.5 8.5";
 const PLAY_ICON = "M5.5 3.75v8.5L12.25 8z";
 const COPY_ICON = "M5.5 5.5V3.5h7v7h-2M3.5 5.5h7v7h-7z";
@@ -444,7 +440,7 @@ function toneCheck(img) {
     swap();
   }, { once: true });
 }
-const pngIcons = new Set(["aigocode", "crush", "zcode", "alma", "hanako", "cindy", "lody", "typesafe", "atomcode", "snow", "mlx-serve", "gpustack", "mothx", "zoo-code", "kimi-code-desktop", "catpaw", "openbot", "avibe", "kun", "nowledge-mem", "orca", "pi-desktop", "popagent", "hindsight", "copilot-app"]);
+const pngIcons = new Set(["aigocode", "zcode", "lody", "typesafe", "atomcode", "snow", "mlx-serve", "gpustack", "mothx", "zoo-code", "kimi-code-desktop", "catpaw", "openbot", "avibe", "kun", "nowledge-mem", "orca", "pi-desktop", "popagent", "hindsight", "copilot-app"]);
 
 // lazy: a picture in a long list (Plugins' rows) is asked for near the
 // screen: each SVG an <img> draws is a ~0.6 MB webview document, kept (#909)
@@ -4487,10 +4483,10 @@ function fit(extra = 0, glide) {
   if (mode !== "panel") return;
   const body = document.body, v = $("#view-agents"), tab = body.dataset.ptab, f = parseFloat, vs = getComputedStyle(v);
   delete body.dataset.ptab;
-  const n = { agents: extra, art: 0, usage: 0, stats: 0, routing: 0 };
+  const n = { agents: extra, usage: 0, stats: 0, routing: 0 };
   for (const c of v.children) {
     const cs = getComputedStyle(c), px = cs.display == "none" ? 0 : c.offsetHeight + f(cs.marginTop) + f(cs.marginBottom);
-    const o = { agentsLead: "agents", agents: "agents", panelArt: "art", panelQuota: "usage", panelUsage: "stats", panelRouting: "routing" }[c.id];
+    const o = { agentsLead: "agents", agents: "agents", panelQuota: "usage", panelUsage: "stats", panelRouting: "routing" }[c.id];
     for (const t in n) if (!o || o == t) n[t] += px;
   }
   const h = Math.ceil(body.clientHeight - v.offsetHeight + f(vs.paddingTop) + f(vs.paddingBottom) + n[n[tab] === undefined ? "agents" : tab]);
@@ -4549,8 +4545,6 @@ async function load(again) {
         tintTitleBar();
         renderAgents();
         if (early || (quotasKept && view === "usage")) renderQuotas(true);
-        // (only there: in the window the name is the element of that id)
-        if (early) window.panelArt?.();
       }
     }
     let next = await asked;
@@ -4603,8 +4597,7 @@ async function load(again) {
     if (again && view === "plugins") window.pluginsBack?.();
     // the Providers page made ready behind the one shown (#1519)
     if (mode !== "panel" && !(view === "providers" || providersPage(view))) prefetchProviders();
-    // the panel's Artifacts tab, unless the settings hide it (panelart.js)
-    if (mode === "panel") { renderQuotas(true); if (!early) panelQuotasNow(again); panelAccounts(); window.panelArt?.(); }
+    if (mode === "panel") { renderQuotas(true); if (!early) panelQuotasNow(again); panelAccounts(); }
     else if (quotasKept && view === "usage") renderQuotas(true);
     // an open provider editor is someone typing: coming back to the window
     // must not rebuild it under them
@@ -6284,7 +6277,6 @@ function prefetchProviders() {
   const e = providersEarly = { read: api("providers") };
   e.read.then((s) => {
     e.got = s;
-    markNewPartners();
     if (state?.agents?.some(switchesAccounts)) renderAgents();
   }, () => { if (providersEarly === e) providersEarly = null; });
 }
@@ -6491,7 +6483,6 @@ function drawProviders() {
   if (view === "providers") return renderProviders();
   providersBehind = true;
   advMod();
-  markNewPartners();
 }
 // the readers of a pasted curl command or environment lines (pasteread.js)
 const pasteLoad = () => import("./pasteread.js").catch(() => {});
@@ -6534,7 +6525,6 @@ function renderProviders(quiet) {
   // no provider: why saved accounts aren't offered stays over the catalog
   view.classList.toggle("pv-adding", adding);
   view.classList.toggle("pv-empty", !providers.providers.length);
-  markNewPartners();
   // with groups, the list of the ones in none is in #pvGroups: once, or two rows share a logo
   keepIcons($("#pvGroups") || $("#providers"), $("#offProviders"), $("#addSheet"), $("#pvBelow"), $("#excluded"));
   view.classList.remove("loading");
@@ -6558,7 +6548,6 @@ function renderProviders(quiet) {
     const who = el("div", "who");
     const name = el("div", "name", p.name);
     if (p.keyList?.length === 1) appendGroupRate(name, p, p.keyList[0]);
-    if (p.sponsored) name.append(el("span", "badge", t("sponsored")));
     // off for a while: when it is on again by itself (offfor.js)
     if (p.off) name.append(el("span", "badge off", p.offUntil ? t("Back at {time}", { time: restBack(p.offUntil) }) : t("Switched off")));
     if (p.self) name.append(Object.assign(el("span", "badge" + (p.keepSelf ? "" : " off"), t("This magpie")), { title: selfNote(p) }));
@@ -7434,45 +7423,6 @@ const regionAt = (pr, d) => pr?.regions?.find((r) => r.chat && r.chat === (d?.ch
 function pageLangs() {
   const l = document.documentElement.lang || "en";
   return [l, l.split("-")[0]];
-}
-
-// a partner listed in no language of its own is listed in every one
-function partnerShown(pr) {
-  return !pr.langs?.length || pageLangs().some((l) => pr.langs.includes(l));
-}
-
-// the partner's tagline in the page's language, else its English one; the
-// partner writes it, so it isn't translated here
-function partnerNote(pr) {
-  const n = pr.notes || {};
-  for (const l of pageLangs()) if (n[l]) return n[l];
-  return n.en || "";
-}
-
-// countPartner counts what for partners (provider.CountPartner): magpie
-// counts them only when the stats are on, and nothing waits on it
-function countPartner(what, ids) {
-  if (ids.length) api("partner", { what, ids }).catch(() => {});
-}
-
-// a partner listed since the add sheet last showed the partners puts a
-// small dot on the add button, its name in the button's title, until the
-// sheet shows it (yetone: 有了新的合作伙伴的时候…提醒吸引用户点击查看),
-// and a still one on Providers in the nav, as Plugins has for an update
-// (yetone: 侧边栏…不要太打扰用户)
-function markNewPartners() {
-  const list = providers || providersEarly?.got;
-  const fresh = adding ? [] : (list?.presets || []).filter((p) => p.kind === "partner" && p.new && !p.added && partnerShown(p));
-  const title = fresh.length ? t("New in Partners: {names}", { names: fresh.map((p) => p.name).join(", ") }) : "";
-  const nav = mode === "window" && document.querySelector('#nav button[data-view="providers"]');
-  for (const [b, cls] of [[$("#addProvider"), "has-new"], [nav, "has-dot"]]) {
-    if (!b) continue;
-    b.classList.toggle(cls, fresh.length > 0);
-    if (title) b.title = title;
-    else b.removeAttribute("title");
-  }
-  // and Plugins' for a plugin partner (plugindot.js)
-  window.pluginPartnerDot?.();
 }
 
 let fieldIDs = 0;
@@ -9534,14 +9484,12 @@ function drawEditor(p, presetID) {
     }
     const copyOf = draft.copyOf && provById(draft.copyOf);
     h.append(icon(p?.icon || (copyOf && draft.icon) || pr?.icon || "generic"), el("b", "", p ? p.name : copyOf ? t("Copy of {name}", { name: copyOf.name }) : pr ? pr.name : t("Custom provider")));
-    if (pr?.kind === "partner") { if (partnerNote(pr)) h.append(el("span", "note", partnerNote(pr))); } else if (pr?.note) h.append(el("span", "note", t(pr.note)));
+    if (pr?.note) h.append(el("span", "note", t(pr.note)));
     h.append(el("span", "grow"));
-    // a region's own page (Tencent Cloud's), following the region picked
-    // below; a partner's /go link is named by where it goes (siteHost)
     const at = regionAt(pr, draft)?.website ? regionAt(pr, draft) : pr;
     const site = at?.website || p?.website || hostSite(p);
     if (site) {
-      const b = el("button", "link site", hostOf(at?.siteHost || site) + " ↗");
+      const b = el("button", "link site", hostOf(site) + " ↗");
       b.dataset.url = site;
       b.onclick = () => api("open", { url: b.dataset.url });
       h.append(b);
@@ -9997,7 +9945,7 @@ function drawEditor(p, presetID) {
   // the link follows the plan picked: a region's keysUrl goes with its
   // endpoints, and one without falls back to the preset's own page
   if (keysUrl) {
-    side.append(keyLink(() => draft?.keysUrl || pr?.keysUrl || p?.keysUrl, () => pr?.kind === "partner" && countPartner("keys", [pr.id])));
+    side.append(keyLink(() => draft?.keysUrl || pr?.keysUrl || p?.keysUrl));
   }
   // a Vibe plan's key from a sign-in to Mistral (mistralsignin.js)
   if (pr?.id === "mistral") import("./mistralsignin.js").then(() => mistralSignIn(side, key, save), () => {});
@@ -10185,7 +10133,7 @@ function drawEditor(p, presetID) {
   if (p?.takesImageFiles || p?.takesNativeFetch || p?.takesFlex) advImport("Vendor", import("./vendorrows.js"), (at) => vendorRows(at, draft, p));
 
   let balFix = null, balSlot = null;
-  // a relay's or partner's preset has the Balance URL and field too (#9603)
+  // a relay's preset has the Balance URL and field too (#9603)
   if (custom || p?.balanceQuery) {
     balSlot = el("div", "bal-slot");
     balSlot.style.display = "contents";
@@ -10326,7 +10274,7 @@ function drawEditor(p, presetID) {
         const site = ed.querySelector(".ehead .link.site");
         if (site && pr.regions.some((x) => x.website)) {
           site.dataset.url = r.website || pr.website;
-          site.textContent = hostOf((r.website ? r : pr).siteHost || site.dataset.url) + " ↗";
+          site.textContent = hostOf(site.dataset.url) + " ↗";
         }
         onRegion(r);
         accessAt(r);
@@ -20089,14 +20037,13 @@ async function renderSync(v) {
   };
   const btn = (label, fn, cls = "text") => { const b = el("button", cls, label); b.onclick = fn; return b; };
   const toggle = (id) => () => { syncOpen = syncOpen === id ? "" : id; renderSync(); };
-  const parts = window.syncParts = (ps) => ps.map((p) => t({ providers: "providers", settings: "settings", profiles: "profiles", agents: "agents' models", library: "library", memory: "memory", usage: "usage", signins: "sign-ins", agentfiles: "agents' settings", artifacts: "Artifacts" }[p])).join(t(", "));
+  const parts = window.syncParts = (ps) => ps.map((p) => t({ providers: "providers", settings: "settings", profiles: "profiles", agents: "agents' models", library: "library", memory: "memory", usage: "usage", signins: "sign-ins", agentfiles: "agents' settings" }[p])).join(t(", "));
 
   // off: what it would keep the same, from the view's toggles (none: all on)
   const goes = ["settings", "profiles", "agents", "library", "memory"].filter((p) => v[p] !== false);
   if (v.usage) goes.push("usage");
   if (v.signIns) goes.push("signins");
   if (v.agentFiles) goes.push("agentfiles");
-  if (v.artifacts) goes.push("artifacts");
   const provs = v.providers === false ? [] : [t(v.keys === false ? "providers without their API keys" : "providers with their API keys")];
   let line = t("Keeps {parts} the same on every computer", { parts: [...provs, parts(goes)].filter(Boolean).join(t(", ")) });
   const s3 = v.on && v.kind === "s3";
@@ -21938,8 +21885,6 @@ async function show(v) {
     magpie.call(view, "leave");
   }
   if (v !== view && !jump) backTo = null;
-  // Plugins opened from another page: on Installed when an update waits, and
-  // the opening counted for its partners (plugins.js pmOpen, provider.CountPage)
   if (v !== view && v === "plugins") window.pmOpen?.(pluginUpdates);
   const toAgents = v === "agents" && v !== view;
   view = v;
@@ -22430,10 +22375,9 @@ document.fonts?.addEventListener("loadingdone", fitTop);
 // the group gallery is opened from Routing groups' toolbar)
 function tabOf(v) { return magpie.page(v)?.under || v; }
 // the shown page's tab; in the header's row, which has no room for theirs
-// (app.css), Routing's for its groups and Library's for Artifacts
 function markNav(v) {
   v = tabOf(v);
-  const tab = sideNav() ? v : { groups: "routing", artifacts: "library" }[v] || v;
+  const tab = sideNav() ? v : { groups: "routing" }[v] || v;
   for (const b of $("#nav").querySelectorAll("button[data-view]")) {
     const on = b.dataset.view === tab;
     b.classList.toggle("on", on);
@@ -22666,7 +22610,6 @@ function navSubs() {
         s.title = t("Newer versions of your plugins are out: update them under Installed");
         s.append(up);
       } else if (n) s.append(el("em", "", n));
-      window.navSubNew?.(b, s);
       // the selection goes as the finger comes down, as iOS's does
       s.onpointerdown = (e) => { if (e.button === 0) navSubGlide(box, s); };
       s.onpointercancel = () => navSubGlide(box, box.querySelector(".nav-s.cur"));
@@ -23078,8 +23021,6 @@ window.addEventListener("focus", () => loadBack());
 setInterval(renderUpdateBadge, 15 * 60 * 1000); // a window left open still hears of a new version
 // a browser's page on screen hears of it within a minute (servedAnew)
 if (web) setInterval(() => { if (!document.hidden) renderUpdateBadge(); }, 60e3);
-// the dot on Plugins, for an update or a new plugin partner (plugindot.js,
-// out of the core); navSubs reads pluginUpdates
 var pluginUpdates = 0;
 import("./plugindot.js").catch(() => {});
 // ---------- hiding accounts, for a screenshot to share ----------

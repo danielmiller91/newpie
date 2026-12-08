@@ -171,7 +171,7 @@ const left = () => [...$("#nav").querySelectorAll(":scope > button[data-view]")]
   .filter((v) => useForOff.has(v) && !featureHides(navTab(v)) && !gatewayHides(v) && !navMine().includes(v));
 // the header's tabs have none for these: their page's head is the way
 // there (app.js markNav), so they are listed only while that page is too
-const UNDER = { groups: "routing", artifacts: "library" };
+const UNDER = { groups: "routing" };
 
 // keep shows pages again, at once, and has the server keep them
 async function keep(pages) {

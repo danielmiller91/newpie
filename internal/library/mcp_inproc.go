@@ -23,7 +23,7 @@ var ownServe = browsermcp.Serve
 // but the gateway's address this magpie has too. Each passes every call
 // on to this computer's gateway, the one the hub is in, and as a program
 // of its own each took 10-11 MB of footprint on a test Mac (five, for the
-// Library's image, image recognition, browser, memory and artifacts).
+// Library's image, image recognition, browser and memory).
 func inProcess(s *Server) func(io.Reader, io.Writer, string) error {
 	if s.Plugin != "" || !ownServer(s) || len(s.Args) != 2 {
 		return nil

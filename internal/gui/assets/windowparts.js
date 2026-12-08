@@ -12,10 +12,10 @@
 // rel="late", and come the same way: a page is shown once its own is here.
 (() => {
   const { late, styles, read } = window.lateParts;
-  const LIBRARY = ["plugins/library/library.css", "plugins/library/artifacts.js", "plugins/library/client.js"];
+  const LIBRARY = ["plugins/library/library.css", "plugins/library/client.js"];
   const ROUTING = ["plugins/routing/routing.css", "plugins/routing/client.js"];
   const PAGES = {
-    artifacts: LIBRARY, library: LIBRARY, routing: ROUTING, groups: ROUTING, gallery: ROUTING,
+    library: LIBRARY, routing: ROUTING, groups: ROUTING, gallery: ROUTING,
     sessions: ["plugins/sessions/sessions.css"], masking: ["plugins/redact/redact.css"], skydive: ["plugins/skydive/page.css"],
   };
   const isStyle = (f) => f.endsWith(".css");
@@ -23,7 +23,6 @@
   const kept = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
   const list = (s) => String(s || "").split(",").map((x) => x.trim()).filter(Boolean);
 
-  magpie.later("library", { key: "artifacts", title: "Artifacts" });
   magpie.later("library", {
     key: "library",
     title: "Library",

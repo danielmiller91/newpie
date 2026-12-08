@@ -35,10 +35,6 @@ func Serve(name string) func(in io.Reader, out io.Writer, wd string) error {
 		return func(in io.Reader, out io.Writer, _ string) error { return serveSettings(in, out, gatewayBase()) }
 	case "mailbox":
 		return func(in io.Reader, out io.Writer, wd string) error { return serveMailbox(in, out, gatewayBase(), wd) }
-	case "artifacts":
-		return func(in io.Reader, out io.Writer, wd string) error {
-			return serveArtifacts(in, out, gatewayBase(), wd, nil)
-		}
 	}
 	return nil
 }

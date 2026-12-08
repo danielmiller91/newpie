@@ -20,7 +20,6 @@ import (
 // tab is wanted; the rest, before a page of the window's opens in the panel.
 var windowScripts = []string{
 	"plugins/sessions/client.js",
-	"plugins/library/artifacts.js",
 	"plugins/library/abouts.js",
 	"plugins/library/client.js",
 	"plugins/routing/client.js",
@@ -39,7 +38,6 @@ var windowScripts = []string{
 // pageScripts are the scripts that the window starts without, too: each is
 // read as a page of its own is first opened.
 var pageScripts = []string{
-	"plugins/library/artifacts.js",
 	"plugins/library/client.js",
 	"plugins/routing/client.js",
 }

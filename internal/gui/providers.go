@@ -819,8 +819,7 @@ type providerJSON struct {
 	// ListError is why a plugin's account has only the plugin's defaults
 	// (provider.ListError): the editor says so under its models
 	ListError string             `json:"listError,omitempty"`
-	Agents    []providerAgent    `json:"agents"` // detected agents, current ones flagged
-	Sponsored bool               `json:"sponsored"`
+	Agents    []providerAgent    `json:"agents"`            // detected agents, current ones flagged
 	KeyList   []provider.KeyInfo `json:"keyList"`           // its keys, in the order requests try them
 	Account   *accountJSON       `json:"account,omitempty"` // a signed-in agent, see provider.Account
 	// Move is where a built-in subscription stands with the community
@@ -1051,46 +1050,6 @@ type presetJSON struct {
 	// OwnClient: its requests go as a client of the vendor's own
 	// (provider.OwnClient), whatever User-Agent the agent gave
 	OwnClient bool `json:"ownClient,omitempty"`
-	// a partner's tagline by language, and the languages it is listed in
-	Notes map[string]string `json:"notes,omitempty"`
-	Langs []string          `json:"langs,omitempty"`
-	// New: a partner listed since the add sheet last showed the partners,
-	// and not added; the add button marks it
-	New bool `json:"new,omitempty"`
-}
-
-// pluginPartnerJSON is a plugin's partner as the Plugins page lists it: its
-// package, its name and logo, its tagline by language and the languages
-// it is listed in, and its site (a usemagpie.ai/go link, siteHost the
-// host it sends the browser to).
-type pluginPartnerJSON struct {
-	ID       string            `json:"id"`
-	Name     string            `json:"name"`
-	Plugin   string            `json:"plugin"`
-	Icon     string            `json:"icon,omitempty"`
-	Notes    map[string]string `json:"notes,omitempty"`
-	Langs    []string          `json:"langs,omitempty"`
-	Website  string            `json:"website,omitempty"`
-	SiteHost string            `json:"siteHost,omitempty"`
-	// New is a partner Discover hasn't shown the user yet, whose plugin
-	// they don't have: Plugins in the sidebar says so (provider.PartnerNoticed)
-	New bool `json:"new,omitempty"`
-}
-
-// pluginPartners are the Plugins page's partners listed now, each new
-// until Discover has shown it, unless its plugin is installed already.
-func pluginPartners() []pluginPartnerJSON {
-	pps := provider.PluginPartners()
-	if len(pps) == 0 {
-		return nil
-	}
-	installed := plugin.Load().Plugins
-	out := make([]pluginPartnerJSON, 0, len(pps))
-	for _, pa := range pps {
-		have := slices.ContainsFunc(installed, func(e plugin.Entry) bool { return plugin.PackageName(e.Spec) == pa.Plugin })
-		out = append(out, pluginPartnerJSON{ID: pa.ID, Name: pa.Name, Plugin: pa.Plugin, Icon: pa.Icon, Notes: pa.Notes, Langs: pa.Langs, Website: pa.Website, SiteHost: pa.SiteHost, New: !have && !provider.PartnerNoticed(pa.ID)})
-	}
-	return out
 }
 
 type gatewayJSON struct {
@@ -1302,11 +1261,8 @@ type excludedJSON struct {
 type providersJSON struct {
 	Providers []providerJSON `json:"providers"`
 	Presets   []presetJSON   `json:"presets"`
-	// PluginPartners are the partners whose product is a plugin: the
-	// Plugins page lists them first in Discover
-	PluginPartners []pluginPartnerJSON `json:"pluginPartners,omitempty"`
-	Excluded       []excludedJSON      `json:"excluded"` // sign-ins magpie found but will not share
-	Gateway        gatewayJSON         `json:"gateway"`
+	Excluded  []excludedJSON `json:"excluded"` // sign-ins magpie found but will not share
+	Gateway   gatewayJSON    `json:"gateway"`
 	// Deciders are the decision models magpie offers, as a routing
 	// group's pickers offer them (deciderRefs): a model's Effort is
 	// decided by one of them
@@ -1666,7 +1622,6 @@ func providerInfoIn(p provider.Provider, ls provider.Listing, agents []agentUse,
 	}
 	out.HideWords = hideWords(p)
 	if pr := provider.Preset(p.Preset); pr != nil {
-		out.Sponsored = pr.Sponsored
 		out.Key.Optional = pr.NoKey
 	}
 	out.BalanceToken.Takes, out.BalanceToken.Set = provider.TakesBalanceToken(p), p.BalanceToken != ""
@@ -2555,11 +2510,16 @@ func providersStateIn(rows *modelRows) providersJSON {
 	// what forty polls of the Providers page allocated with real accounts
 	s.Providers = make([]providerJSON, 0, len(all))
 	media := []gwMediaJSON{}
-	partners, presets := provider.Partners(), provider.Presets()
-	s.Presets = make([]presetJSON, 0, len(partners)+len(presets))
+	presets := provider.Presets()
+	s.Presets = make([]presetJSON, 0, len(presets))
 	sets := infoSets{rows: rows} // one for every provider's info
 	for _, p := range all {
 		// a preset is added once any provider is its, whatever its id
+		if !have[p.Preset] {
+			if pr := provider.Preset(p.Preset); pr != nil && !slices.ContainsFunc(presets, func(d provider.PresetDef) bool { return d.ID == pr.ID }) {
+				presets = append(presets, *pr)
+			}
+		}
 		have[p.ID], have[p.Preset] = true, true
 		info := providerInfoIn(p, provider.KeptListing(p), uses, desktop, &sets)
 		if p.IsRemoteMagpie() {
@@ -2585,17 +2545,12 @@ func providersStateIn(rows *modelRows) providersJSON {
 		s.Providers = append(s.Providers, info)
 		media = append(media, gatewayMedia(p, info)...)
 	}
-	// partners first, as the add sheet lists them
-	for _, pa := range partners {
-		s.Presets = append(s.Presets, presetJSON{PresetDef: pa.PresetDef, Added: have[pa.ID], Notes: pa.Notes, Langs: pa.Langs, New: !have[pa.ID] && !provider.PartnerNoticed(pa.ID), OwnClient: presetOwnClient(pa.PresetDef)})
-	}
 	for _, pr := range presets {
 		bases := provider.Provider{Chat: pr.Chat, Responses: pr.Responses, Anthropic: pr.Anthropic}
 		team := provider.TakesZhipuTeam(bases)
 		vendor, keyRegions := presetAccessKey(pr)
 		s.Presets = append(s.Presets, presetJSON{PresetDef: pr, Added: have[pr.ID], ZhipuTeam: team, AccessKey: vendor != "", AccessKeyVendor: vendor, AccessKeyRegions: keyRegions, Vertex: pr.ID == provider.VertexPreset, OwnClient: presetOwnClient(pr)})
 	}
-	s.PluginPartners = pluginPartners()
 	cat, models := provider.CatalogGroups()
 	s.Gateway = gatewayJSON{URL: gateway.URL(), OnNetwork: gateway.OnNetwork(), Models: models, Calls: []gateway.Call{}, Groups: []gwGroupJSON{}, DecisionGroups: []gwGroupJSON{}, Media: media}
 	shared := settings.Shared()
@@ -5896,31 +5851,6 @@ func providerRoutes(mux *http.ServeMux, w Windows) {
 		rw.WriteHeader(http.StatusNoContent)
 	})
 	// the add sheet and the Plugins page count what they showed of the
-	// partners and what was opened of them (provider.CountPartner); only
-	// listed partners count.
-	// Those shown are no longer new (provider.NoticePartners).
-	mux.HandleFunc("POST /api/partner", func(rw http.ResponseWriter, r *http.Request) {
-		var in struct {
-			What string
-			IDs  []string
-		}
-		_ = json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&in)
-		if len(in.IDs) <= provider.MaxPartners {
-			provider.CountPartner(in.What, in.IDs...)
-			if in.What == provider.PartnerShown {
-				provider.NoticePartners(in.IDs...)
-			}
-		}
-		rw.WriteHeader(http.StatusNoContent)
-	})
-	// a page opened whose openings are counted (provider.CountPage): the
-	// Plugins page, where its partners are listed
-	mux.HandleFunc("POST /api/page", func(rw http.ResponseWriter, r *http.Request) {
-		var in struct{ Page string }
-		_ = json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&in)
-		provider.CountPage(in.Page)
-		rw.WriteHeader(http.StatusNoContent)
-	})
 	mux.HandleFunc("POST /api/open", func(rw http.ResponseWriter, r *http.Request) {
 		var in struct{ URL string }
 		_ = json.NewDecoder(r.Body).Decode(&in)

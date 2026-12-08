@@ -1,22 +1,19 @@
 package gui
 
 import (
-	"bytes"
-	"net/http"
-	"net/http/httptest"
 	"testing"
+
+	"github.com/yetone/magpie/internal/agent"
 )
 
-func TestLobeHubClientIconServed(t *testing.T) {
-	w := httptest.NewRecorder()
-	http.FileServer(http.FS(staticFS())).ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/icons/lobehub-color.svg", nil))
-	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "image/svg+xml" {
-		t.Fatalf("LobeHub embedded asset response = %d %q", w.Code, w.Header().Get("Content-Type"))
+func TestLobeHubClientUsesGenericIcon(t *testing.T) {
+	for _, client := range agent.Clients() {
+		if client.ID == "lobehub" {
+			if client.Icon != "generic" {
+				t.Fatalf("LobeHub client icon = %q", client.Icon)
+			}
+			return
+		}
 	}
-	if !bytes.Contains(w.Body.Bytes(), []byte("<svg")) || !bytes.Contains(w.Body.Bytes(), []byte("<title>LobeHub</title>")) {
-		t.Fatal("LobeHub response is not the logo SVG")
-	}
-	if icon, ok := pageIconOf("lobehub-color"); !ok || icon.Mono {
-		t.Fatalf("LobeHub usage-page icon missing or treated as a mask: %+v %v", icon, ok)
-	}
+	t.Fatal("LobeHub client missing")
 }

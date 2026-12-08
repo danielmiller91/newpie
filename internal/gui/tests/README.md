@@ -559,13 +559,6 @@ node --test --test-concurrency=1 internal/gui/tests/gateway-caller-keys.test.cjs
 
 ## Other Browser Regressions
 
-`artifact-install.test.cjs` checks navigation preload with the real
-artifact service worker and a loopback server that records request headers.
-In Chromium a viewer reload and a live iframe refresh each use their preload
-once (#8060), a failed frame stays a failed navigation, and only the app's
-window gets the offline page. A run of the worker with no navigation preload
-checks that it leaves every navigation to the browser.
-
 `site-import-gmicloud.test.cjs` selects GMI Cloud in the site's English,
 Chinese and Japanese link builders, then clicks through to the real import
 preview in Chromium and WebKit at wide and narrow widths. It checks the
@@ -573,50 +566,6 @@ preset, key and models handed to magpie, its name and loaded icon, and that
 the key is not displayed. Only the landing page's automatic external-app
 handoff is suppressed; every resource comes from local site files.
 
-`artifacts-page.test.cjs` checks Work › Artifacts (docs/subsystems/artifacts.md):
-its button after Library's and gone with the Library off, a row per
-artifact newest first naming the agent and, with more than one, its
-versions; a click opens the newest, the menu copies its link, opens an
-earlier version from the app's menu (none with one version) and deletes it
-after asking, with no click opening the row twice. Its share sheet shares
-on the internet and on the local network, each stopped by itself, and says
-why where the network can't be used; on another network than the page was
-shared on, one click shares it there. None says so, and a
-find field shows from 8. Every language, both engines, a window at 1000
-and 560 and a browser at 420, with no sideways scroll and the API faked.
-
-`artifact-many-open.test.cjs` opens fourteen artifact pages in one browser,
-two for each stream an artifact has, against a real HTTP/1.1 server (#9043):
-all load and hear what changes with none of the browser's six connections
-to a host held, a stream lost and back brings what came meanwhile, and with
-no WebSocket through an EventSource tells it all. Both engines.
-
-`artifact-streams.cjs` is for a test with a fake magpie of its own: with
-`overSockets(server)` the server-sent events its handler writes go out over
-the WebSockets the pages ask for first.
-
-`artifact-pele.test.cjs` checks pele.js, which draws Mermaid's diagram text
-for an artifact page: by a script tag, by an import through the import map,
-in a TSX page and beside mermaid.js, with nothing asked of the network. Then
-it draws hostile diagrams of each kind (scripts, handlers, script links,
-foreignObject, loosened configs), by render and by mount, clicks them, and
-checks that nothing ran or is left in the SVG. Both engines, under the
-sandbox CSP.
-
-`artifact-runtime.test.cjs` checks the page runtime (internal/artifact/runtime.js)
-as a page written for claude.ai's meets it: window.claude before the page's
-scripts, db and user resolved and the rest null, a bad path a TypeError at
-once, refused calls rejected with their code, every call text/plain from
-Origin null with the page's token, onSnapshot following the page's writes
-and the agent's, a page that declares artifact publishing itself (the
-whole page reloads every open view, files keep the saving view running and
-build on its version, a conflict sends the loser to the winner, ifMatch's
-answer brings another's save), publish: false refusing with nothing sent,
-a page that declares assets uploading a file as its bytes (options.type
-over the blob's), showing it in an <img> from /_blob/, listing and
-deleting it, with its own mistakes refused before any request, and a
-shared copy resolving every capability null, assets too. Both engines, under the
-sandbox CSP, the store faked.
 
 `checkin-alert.test.cjs` checks Settings › Usage's Failed check-in alert
 (join_xin on X): after the reset reminder, On until turned off and nothing

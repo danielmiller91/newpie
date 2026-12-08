@@ -22,10 +22,6 @@
 // `magpie mcp mailbox` is the mailbox's (gateway.MailboxMCPPath), sent
 // as memory's is, with the folder the agent started it in and its client
 // name, which a message it posts is kept with.
-// `magpie mcp artifacts` is the artifacts' (gateway.ArtifactsMCPPath),
-// sent as memory's is, with the folder the agent started it in, which a
-// page's relative file_path is read from, and the agent's client name,
-// which its versions are recorded under.
 // `magpie mcp hub <agent>` is the MCP router's (gateway.HubMCPPath), for
 // an agent whose own client can't reach 127.0.0.1 (hub.go).
 package browsermcp
@@ -119,118 +115,6 @@ func RunMailbox(args []string) error {
 // minutes with Streamable HTTP SSE progress heartbeats forwarded to stdout.
 func serveMailbox(in io.Reader, out io.Writer, base, wd string) error {
 	return mcprelay.Mailbox(in, out, with(base), wd)
-}
-
-// RunArtifacts serves the artifacts MCP server on stdin and stdout until
-// stdin ends.
-func RunArtifacts(args []string) error {
-	toLocal, err := imagemcp.WSLPathMapper("artifacts", args)
-	if err != nil {
-		return err
-	}
-	wd, _ := os.Getwd()
-	return serveArtifacts(os.Stdin, os.Stdout, gatewayBase(), wd, toLocal)
-}
-
-// serveArtifacts passes each line to the gateway's artifacts server, as
-// serveMemory does. A publish may carry a version's files inline, up to
-// what the gateway takes.
-func serveArtifacts(in io.Reader, out io.Writer, base, wd string, toLocal func(string) string) error {
-	var fix func([]byte) []byte
-	if toLocal != nil {
-		fix = func(b []byte) []byte { return artifactPaths(b, toLocal) }
-	}
-	return mcprelay.Artifacts(in, out, with(base), wd, fix)
-}
-
-// artifactPaths translates local file/directory arguments of artifacts MCP tools
-// from WSL paths to Windows paths. Relative paths still use the bridge's cwd.
-func artifactPaths(body []byte, toLocal func(string) string) []byte {
-	var msg, params, args map[string]json.RawMessage
-	if json.Unmarshal(body, &msg) != nil || string(msg["method"]) != `"tools/call"` ||
-		json.Unmarshal(msg["params"], &params) != nil ||
-		json.Unmarshal(params["arguments"], &args) != nil {
-		return body
-	}
-	var tool string
-	if json.Unmarshal(params["name"], &tool) != nil {
-		return body
-	}
-	changed := false
-	mapField := func(key string) {
-		if p := artifactPath(args[key], toLocal); p != nil {
-			args[key] = p
-			changed = true
-		}
-	}
-	switch tool {
-	case "publish_artifact":
-		mapField("file_path")
-		mapField("root")
-		var paths []string
-		if json.Unmarshal(args["file_paths"], &paths) == nil && len(paths) > 0 {
-			pChanged := false
-			for i, p := range paths {
-				if local := wslFilePath(p, toLocal); local != p {
-					paths[i] = local
-					pChanged = true
-				}
-			}
-			if pChanged {
-				args["file_paths"], _ = json.Marshal(paths)
-				changed = true
-			}
-		}
-		var files map[string]json.RawMessage
-		filesChanged := false
-		if json.Unmarshal(args["files"], &files) == nil {
-			for name, raw := range files {
-				if p := artifactPath(raw, toLocal); p != nil {
-					files[name] = p
-					filesChanged = true
-					continue
-				}
-				var source map[string]json.RawMessage
-				if json.Unmarshal(raw, &source) == nil {
-					if p := artifactPath(source["from"], toLocal); p != nil {
-						source["from"] = p
-						files[name], _ = json.Marshal(source)
-						filesChanged = true
-					}
-				}
-			}
-		}
-		if filesChanged {
-			args["files"], _ = json.Marshal(files)
-			changed = true
-		}
-	case "read_artifact", "artifact_check":
-		mapField("out_dir")
-	case "artifact_data":
-		mapField("file_path")
-		mapField("out_dir")
-	default:
-		return body
-	}
-	if !changed {
-		return body
-	}
-	params["arguments"], _ = json.Marshal(args)
-	msg["params"], _ = json.Marshal(params)
-	out, _ := json.Marshal(msg)
-	return out
-}
-
-func artifactPath(raw json.RawMessage, toLocal func(string) string) json.RawMessage {
-	var path string
-	if json.Unmarshal(raw, &path) != nil {
-		return nil
-	}
-	if local := wslFilePath(path, toLocal); local != path {
-		out, _ := json.Marshal(local)
-		return out
-	}
-	return nil
 }
 
 // wslFilePath maps a Linux path or local file URI for the distro named

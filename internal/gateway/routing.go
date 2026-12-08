@@ -1052,7 +1052,7 @@ func failureWords(status int, raw, body []byte) string {
 	if why := pluginHostFail(status, raw); why != "" {
 		return why
 	}
-	if status == http.StatusBadGateway && (proxyDown.Match(raw) || recordWords.Match(raw) || bodyHas(raw, closedUnsentWords) || bodyHas(raw, stalledWords) || bodyHas(raw, egress.HeldWords) || bodyHas(raw, visitorHeldWords)) {
+	if status == http.StatusBadGateway && (proxyDown.Match(raw) || recordWords.Match(raw) || bodyHas(raw, closedUnsentWords) || bodyHas(raw, stalledWords) || bodyHas(raw, egress.HeldWords)) {
 		// the proxy didn't take the connection, the network closed each new
 		// one before the request was sent (errClosedUnsent), or a box
 		// between mangled the TLS stream under it (recordWords): nothing
@@ -1061,7 +1061,6 @@ func failureWords(status int, raw, body []byte) string {
 		// whose window was full till the window renewed, days off, shown as
 		// "502 · 失败" (dealyang_ on X). A Claude request magpie held for
 		// its way out's region (egress.Hold) never left either, nor one of a
-		// visitor's comment held from a subscription (heldFromVisitors)
 		return failProxy
 	}
 	if _, ok := provider.Verification(raw); ok && (status == 401 || status == 403) {

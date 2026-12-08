@@ -348,7 +348,7 @@ function places(fq) {
     return fq.test(words, words) && (!of || fq.any(own));
   };
   const add = (x) => { if (fits(x.own, x.of)) out.push(x); };
-  for (const v of ["agents", "sessions", "library", "artifacts", "providers", "routing", "groups", "gallery", "gateway", "usage", "masking", "plugins"]) {
+  for (const v of ["agents", "sessions", "library", "providers", "routing", "groups", "gallery", "gateway", "usage", "masking", "plugins"]) {
     if (!pageOn(v)) continue;
     add({ page: v, key: v, name: t(pageName(v)), own: say(pageName(v)) + " " + v, open: () => goTo(v) });
   }

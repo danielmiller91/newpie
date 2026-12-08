@@ -153,7 +153,7 @@ nav .links .in-menu, nav .menu { display: none; }
 .menu .i-close, nav.open .menu .i-open { display: none; }
 nav.open .menu .i-close { display: block; }
 :lang(zh) .hero h1, :lang(zh) h2, :lang(ja) .hero h1, :lang(ja) h2 { letter-spacing: -.01em; }
-:lang(zh) .eyebrow, :lang(zh) .agents p, :lang(zh) .sponsor p, :lang(ja) .eyebrow, :lang(ja) .agents p, :lang(ja) .sponsor p { letter-spacing: .04em; }
+:lang(zh) .eyebrow, :lang(zh) .agents p, :lang(ja) .eyebrow, :lang(ja) .agents p { letter-spacing: .04em; }
 /* Japanese kana and kanji in Japanese faces, not the Chinese ones above */
 :lang(ja) body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans CJK JP", system-ui, sans-serif; }
 :lang(zh-TW) body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; }
@@ -184,38 +184,6 @@ nav.open .menu .i-close { display: block; }
 .hero .shot { max-height: 440px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
 .shot picture img { width: 100%; height: auto; height: auto; max-width: 440px; display: block; margin: 0 auto; border-radius: 14px; box-shadow: var(--shadow); border: 1px solid var(--line); }
 
-.sponsor { padding: 24px 0 8px; text-align: center; }
-.sponsor p { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink3); margin: 0 0 14px; }
-.sponsor .cards { display: inline-grid; gap: 12px; max-width: 100%; }
-.sponsor .cards span { flex: 1; }
-.sponsor .card { display: inline-flex; align-items: center; gap: 20px; max-width: 100%; padding: 12px 20px 12px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; text-decoration: none; text-align: left; transition: border-color .2s, box-shadow .2s, transform .2s; }
-.sponsor .card:hover { border-color: color-mix(in srgb, var(--ink) 18%, var(--line)); box-shadow: var(--shadow); transform: translateY(-1px); }
-.sponsor .card img { flex: none; width: 124px; height: auto; opacity: .92; }
-.sponsor .card hr { flex: none; width: 1px; height: 28px; margin: 0; border: 0; background: var(--line); }
-.sponsor .card span { font-size: 14px; line-height: 1.5; color: var(--ink2); }
-.sponsor .card i { flex: none; font-style: normal; color: var(--ink3); transition: color .2s, transform .2s; }
-.sponsor .card:hover i { color: var(--ink); transform: translateX(2px); }
-.sponsor .more { display: inline-block; margin-top: 10px; font-size: 12.5px; color: var(--ink3); text-decoration: none; }
-.sponsor .more:hover { color: var(--ink2); }
-/* Become a sponsor: a mailto: link does nothing where no mail app is set up,
-   so the address is shown, to copy or to open in one */
-.sponsor-us { width: min(400px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: var(--shadow); opacity: 0; transform: scale(.96); transition: opacity .15s cubic-bezier(.23,1,.32,1), transform .15s cubic-bezier(.23,1,.32,1), overlay .15s allow-discrete, display .15s allow-discrete; }
-.sponsor-us::backdrop { background: rgba(0,0,0,.4); opacity: 0; transition: opacity .15s cubic-bezier(.23,1,.32,1), overlay .15s allow-discrete, display .15s allow-discrete; }
-.sponsor-us[open] { opacity: 1; transform: none; transition-duration: .22s; }
-.sponsor-us[open]::backdrop { opacity: 1; transition-duration: .22s; }
-@starting-style {
-  .sponsor-us[open] { opacity: 0; transform: scale(.96); }
-  .sponsor-us[open]::backdrop { opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) { .sponsor-us { transform: none; } }
-.sponsor-us h3 { margin: 0; font-size: 17px; }
-.sponsor-us p { margin: 6px 0 16px; font-size: 14px; line-height: 1.5; color: var(--ink2); }
-.sponsor-us .install { gap: 8px; padding-left: 14px; }
-.sponsor-us .install code::before { content: none; }
-@media (max-width: 420px) { .sponsor-us { padding: 20px; } .sponsor-us .install { padding-left: 12px; } .sponsor-us .install code { font-size: 13px; } }
-.sponsor-us .btn { margin-top: 12px; width: 100%; justify-content: center; }
-.sponsor-us .x { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ink3); cursor: pointer; }
-.sponsor-us .x:hover { color: var(--ink); background: var(--code); }
 
 .community { text-align: center; padding: 110px 0 0; }
 .community a { display: inline-flex; align-items: center; gap: 16px; max-width: 100%; padding: 16px 22px 16px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; text-decoration: none; text-align: left; transition: border-color .2s, box-shadow .2s, transform .2s; }
@@ -442,8 +410,6 @@ footer a:hover { color: var(--ink); }
 @media (max-width: 560px) {
   .wrap { padding: 0 16px; }
   .grid { grid-template-columns: 1fr; }
-  .sponsor .card { flex-direction: column; gap: 10px; padding: 16px 20px; text-align: center; }
-  .sponsor .card hr, .sponsor .card i { display: none; }
   nav .wrap { gap: 8px; }
   nav .links { padding: 4px 16px 12px; }
   nav .wrap > .gh { display: none; }
@@ -520,39 +486,6 @@ footer a:hover { color: var(--ink); }
     </div>
   </header>
 
-  <aside class="sponsor" aria-label="Sponsor">
-    <p data-i18n="sponsor.by">Sponsored by</p>
-    <div class="cards">
-    <a class="card" href="/go/yylx/home" target="_blank" rel="noopener sponsored">
-      <img class="bird" src="/img/sponsor-yylx.png" width="640" height="184" alt="鱼鱼连线 YYLX.IO AI Router">
-      <hr>
-      <span data-i18n="sponsor.yylx">One API gateway for Claude and GPT, tuned for Claude Code.</span>
-      <i aria-hidden="true">→</i>
-    </a>
-    <a class="card" href="/go/apinebula/home" target="_blank" rel="noopener sponsored">
-      <img class="for-light" src="/img/sponsor-apinebula.svg" width="143" height="37" alt="APINEBULA">
-      <img class="for-dark" src="/img/sponsor-apinebula-dark.svg" width="143" height="37" alt="APINEBULA">
-      <hr>
-      <span data-i18n="sponsor.apinebula">One API for Claude, GPT, Gemini and models worldwide. From 6% of list price, with invoices, company payments and contracts.</span>
-      <i aria-hidden="true">→</i>
-    </a>
-    <a class="card" href="/go/aigocode/home" target="_blank" rel="noopener sponsored">
-      <img class="for-light" src="/img/sponsor-aigocode.png" width="640" height="170" alt="AIGoCode">
-      <img class="for-dark" src="/img/sponsor-aigocode-dark.png" width="640" height="170" alt="AIGoCode">
-      <hr>
-      <span data-i18n="sponsor.aigocode">A subscription-based AI coding platform, not just pay-per-token. One account, one monthly plan for Claude Code, Codex and Gemini, with direct connection on the mainland and fast responses. Subscribe via this link to get an extra 10% credits!</span>
-      <i aria-hidden="true">→</i>
-    </a>
-    <a class="card" href="/go/modelflare/home" target="_blank" rel="noopener sponsored">
-      <img class="for-light" src="/img/sponsor-modelflare.svg" width="616" height="154" alt="Modelflare">
-      <img class="for-dark" src="/img/sponsor-modelflare-dark.svg" width="616" height="154" alt="Modelflare">
-      <hr>
-      <span data-i18n="sponsor.modelflare">GPT from 1.5% of the list price, and 200+ models at a stable low cost. Use code MAGPIE for 10% off.</span>
-      <i aria-hidden="true">→</i>
-    </a>
-    </div>
-    <br><a class="more" href="mailto:yetoneful@gmail.com?subject=Sponsoring%20magpie" data-i18n="sponsor.become">Become a sponsor</a>
-  </aside>
 
   <div class="agents">
     <p data-i18n="agents.agents">Every agent</p>
@@ -569,7 +502,7 @@ footer a:hover { color: var(--ink); }
       <li><img class="bird" src="/icons/cursor.svg" alt="">Cursor CLI</li>
       <li><img class="bird" src="/icons/githubcopilot.svg" alt="">Copilot CLI</li>
       <li><img class="bird" src="/icons/vscode.svg" alt="">VS Code</li>
-      <li><img src="/icons/crush.png" alt="">Crush</li>
+      <li>Crush</li>
       <li><img src="/icons/deepseek-color.svg" alt="">DeepSeek Harness</li>
       <li><img class="bird" src="/icons/commandcode.svg" alt="">Command Code</li>
       <li><img class="bird" src="/icons/fx.svg" alt="">fx</li>
@@ -591,14 +524,14 @@ footer a:hover { color: var(--ink); }
       <li><img class="bird" src="/icons/xai.svg" alt="">Grok Build</li>
       <li><img class="bird" src="/icons/kigi.svg" alt="">Kigi</li>
       <li><img src="/icons/zcode.png" alt="">ZCode</li>
-      <li><img src="/icons/hanako.png" alt="">OpenHanako</li>
+      <li>OpenHanako</li>
       <li><img src="/icons/atomcode.png" alt="">AtomCode</li>
       <li><img src="/icons/open-code-review.svg" alt="">Open Code Review</li>
       <li><img class="bird" src="/icons/bub.svg" alt="">Bub</li>
       <li><img class="bird" src="/icons/oi.svg" alt="">oi</li>
       <li><img src="/icons/snow.png" alt="">Snow CLI</li>
       <li><img src="/icons/qwenpaw.svg" alt="">QwenPaw</li>
-      <li><img src="/icons/alma.png" alt="">Alma</li>
+      <li>Alma</li>
       <li><img src="/icons/shelley-color.svg" alt="">Shelley</li>
     </ul>
     <p style="margin-top:34px" data-i18n="agents.models">Every model</p>
@@ -874,14 +807,6 @@ magpie tui                             <span class="c" data-i18n="cli.c.tui"># t
   </div>
 </div></footer>
 
-<dialog class="sponsor-us" id="sponsor-us" aria-labelledby="sponsor-us-t">
-  <h3 id="sponsor-us-t" data-i18n="sponsor.become">Become a sponsor</h3>
-  <p data-i18n="sponsor.write">Write to us, and we’ll send you the placements and prices.</p>
-  <div class="install"><code id="sponsor-mail">yetoneful@gmail.com</code><button class="copy" type="button" data-copy="sponsor-mail" data-i18n="copy">Copy</button></div>
-  <a class="btn" href="mailto:yetoneful@gmail.com?subject=Sponsoring%20magpie" data-i18n="sponsor.mailapp">Open mail app</a>
-  <button class="x" type="button" aria-label="Close" data-i18n-attr="aria-label:sponsor.close"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg></button>
-</dialog>
-
 <script>
 (() => {
   const nav = document.getElementById("nav");
@@ -926,15 +851,6 @@ magpie tui                             <span class="c" data-i18n="cli.c.tui"># t
       b.textContent = T("Copied", "已复制", "コピーしました", "Kopiert", "已複製"); setTimeout(() => (b.textContent = T("Copy", "复制", "コピー", "Kopieren", "複製")), 1400);
     } catch {}
   }));
-
-  // Become a sponsor, from the link here or magpie's own (#become-a-sponsor)
-  const us = document.getElementById("sponsor-us");
-  const askUs = () => us.open || us.showModal();
-  document.querySelector(".sponsor .more").addEventListener("click", (e) => { e.preventDefault(); askUs(); });
-  us.addEventListener("click", (e) => { if (e.target === us || e.target.closest(".x")) us.close(); });
-  const asked = () => { if (location.hash === "#become-a-sponsor") askUs(); };
-  addEventListener("hashchange", asked); asked();
-  us.addEventListener("close", () => { if (location.hash === "#become-a-sponsor") history.replaceState(null, "", location.pathname + location.search); });
 
   // Windows and Linux get their own app; arm64 is guessed from the user
   // agent and corrected by the browser when it can tell.
@@ -1361,22 +1277,6 @@ magpie tui                             <span class="c" data-i18n="cli.c.tui"># t
   reset("intent");
   requestAnimationFrame(frame);
 })();
-</script>
-<script>
-// Counts a sponsor's card once half of it has come on screen, once a page
-// view, beside the clicks /go/<id>/home counts (worker.js, "magpie sponsor
-// go"). The worker adds PostHog's snippet below this script, so it is looked
-// for once the page is read; under Do Not Track or Global Privacy Control
-// there is none, and nothing is counted.
-addEventListener("DOMContentLoaded", () => {
-  if (!window.posthog) return;
-  const seen = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.intersectionRatio < .5) return;
-    seen.unobserve(e.target);
-    posthog.capture("magpie sponsor shown", { id: e.target.getAttribute("href").split("/")[2], where: "home" });
-  }), { threshold: .5 });
-  document.querySelectorAll(".sponsor .card").forEach((c) => seen.observe(c));
-});
 </script>
 <script src="/bird.js" defer></script>
 </body>

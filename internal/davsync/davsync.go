@@ -37,7 +37,6 @@ import (
 
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/agent"
-	"github.com/yetone/magpie/internal/artifact"
 	"github.com/yetone/magpie/internal/backup"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/filememo"
@@ -182,9 +181,6 @@ type Config struct {
 	// here, a key is never taken out and each file is copied aside first
 	// (library.PutAgentFiles).
 	AgentFiles bool `json:"agentFiles,omitempty"`
-	// Pages is whether the Artifacts pages go too, with every version
-	// (pages.go): off unless the user turns it on.
-	Pages bool `json:"artifacts,omitempty"`
 	// ProviderSettingsHere keeps each provider's settings on this
 	// computer, so only the list and the keys sync (provider.WithoutSettings;
 	// StudyingPython on X: "只希望同步供应商的key和列表，不希望同步供应商设置"):
@@ -372,8 +368,6 @@ type state struct {
 	// Locals is the plugins added from a folder or a file as put, and the
 	// other computers' brought in (locals.go)
 	Locals *localsState `json:"locals,omitempty"`
-	// Pages is this computer's Artifacts pages as put (pages.go)
-	Pages *pagesState `json:"pages,omitempty"`
 	// Undo is the file the last Restore kept this computer's setup in, from
 	// just before it: Undo brings it back
 	Undo string `json:"undo,omitempty"`
@@ -825,17 +819,12 @@ func Off() error {
 			os.Remove(path(cacheName))
 		} else {
 			st.Error, st.Notice, st.Undo, st.Usage, st.TitlesLeft, st.Applied, st.Agents = "", nil, "", nil, "", nil, nil
-			st.Pages = st.Pages.off()
 			saveState(st)
 		}
 		forgetTitles()
 		usage.DropAllShared()          // the others' usage came by sync: it goes with it (#542)
 		library.SetElsewhere(nil, nil) // and so did the others' agents (agents.go)
-		// the pages that came stay: they are this computer's as well
-		if _, _, err := artifact.CarryPages(false); err != nil {
-			log.Printf("davsync: %v", err)
-		}
-		defer filememo.Forget() // read again, where a request holds it
+		defer filememo.Forget()        // read again, where a request holds it
 		if err := os.Remove(path("sync.json")); err != nil && !os.IsNotExist(err) {
 			return err
 		}
@@ -896,10 +885,6 @@ type View struct {
 	// ProviderSettingsHere is whether the providers' settings stay on
 	// this computer (Config.ProviderSettingsHere)
 	ProviderSettingsHere bool `json:"providerSettingsHere,omitempty"`
-	// Pages is whether the Artifacts pages go (Config.Pages), and PagesSaid
-	// what is said of them
-	Pages     bool   `json:"artifacts,omitempty"`
-	PagesSaid *Pages `json:"artifactsSaid,omitempty"`
 	// UsageError is why usage couldn't be shared the last time it was tried
 	UsageError string `json:"usageError,omitempty"`
 	// Plugins is what is said of the plugins added from a folder or a file
@@ -1006,9 +991,6 @@ func Status() View {
 		if c.syncs("providers") && st.Locals != nil && !st.Locals.Say.none() {
 			v.Plugins = &st.Locals.Say
 		}
-		if c.Pages && st.Pages != nil && !st.Pages.Say.none() {
-			v.PagesSaid = &st.Pages.Say
-		}
 		if c.library() {
 			// one settled since (Update fetched the skill) isn't said
 			v.LibraryLeft, v.LibraryProblems = st.LibraryLeft, said(library.Unsettled(st.LibraryProblems))
@@ -1031,7 +1013,7 @@ func Status() View {
 		}
 	}
 	v.Usage, v.SignIns, v.SignInsExcept, v.ProviderSettingsHere = c.Usage, c.SignIns, c.SignInsExcept, c.ProviderSettingsHere
-	v.AgentFiles, v.Pages, v.SignInsPark = c.AgentFiles, c.Pages, c.SignIns && c.SignInsPark
+	v.AgentFiles, v.SignInsPark = c.AgentFiles, c.SignIns && c.SignInsPark
 	v.SessionTitles = c.sharesTitles()
 	if c.Agents {
 		v.Own = ownFields(st)
@@ -1264,7 +1246,6 @@ func syncRun(ctx context.Context, force bool, expect, take string) (*provider.Si
 		}
 		shareAgents(ctx, c, &st, force)
 		shareLocals(ctx, c, &st, force)
-		sharePages(ctx, c, &st, force)
 	}
 	saveState(st)
 	return took, err

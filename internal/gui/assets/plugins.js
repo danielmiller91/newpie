@@ -277,7 +277,6 @@
   let loadCore = null, loadTaggedP = null;
   async function load() {
     backAt = performance.now();
-    window.pmPartners?.again();
     const key = tab + (query ? ":q" : "");
     if (!body || (!mine && !listings) || shown !== key) draw();
     inLoad++;
@@ -293,7 +292,6 @@
     // first look: the owner, 11-27)
     Promise.allSettled([...parts, loadCore.then(() => askNPM()),
       import("./plugincounts.js").then(() => window.pmCounts.load(drawDiscover), () => { countsGone = true; drawDiscover(); }),
-      import("./pluginpartners.js").then(drawDiscover),
       import("./pluginown.js").then(() => { pmOwn.use({ builtins: (next) => { builtins = next; }, draw: drawBody, dlGlyph, logo, kindChip, byline, actionFor }); drawSoon(); }),
     ]).then(() => { inLoad--; soon && drawBody(); });
     weekPicks || import("./pluginweek.js").then((m) => { weekPicks = m.picks; weekDraw = m.draw; }, () => { weekPicks = () => null; }).then(drawDiscover);
@@ -348,8 +346,7 @@
   // (pluginpagemenu.js)
   window.pluginTabTo = (id, all) => { tab = id; if (all) inst.kind = inst.src = ""; };
   // opened from another page (app.js show): on Installed when an update
-  // waits, and the opening counted for its partners (provider.CountPage)
-  window.pmOpen = (up) => { if (up) tab = "installed"; api("page", { page: "plugins" }).catch(() => {}); };
+  window.pmOpen = (up) => { if (up) tab = "installed"; };
   // pluginQuery: Discover, looking for q (the add sheet found nothing by it)
   window.pluginQuery = (q) => {
     query = q;
@@ -1273,8 +1270,6 @@
     noteSameNames(catalog);
     const all = catalog.filter(match);
     const out = [];
-    const partners = window.pmPartners?.({ f, all: catalog, kindPick, srcPick, onlyNew, entryOf, kindOf, opens, npm, logo, actionFor, waitLine, glyph, OUTL });
-    if (partners) out.push(partners);
     if (!f) {
       const rec = recSection(all);
       if (rec) out.push(rec);
