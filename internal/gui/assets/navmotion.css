@@ -22,11 +22,6 @@
 /* Library: two pages turn over the spine */
 .nav-play .l-pg { transform-origin: 0 50%; animation: nm-flip 340ms var(--nm-io) backwards; }
 .nav-play .l-pg2 { animation-delay: 70ms; }
-/* Artifacts: the title bar loads, the brackets open, a slash drops in: </> */
-.nav-play .ar-t { animation: nm-draw 220ms var(--nm-out); }
-.nav-play .ar-l { animation: nm-apartL 360ms var(--nm-out); }
-.nav-play .ar-r { animation: nm-apartR 360ms var(--nm-out); }
-.nav-play .ar-s { animation: nm-slashIn 360ms var(--nm-out); }
 /* Providers: the key goes in, turns half a turn, turns back, comes out */
 .nav-play .k-key { animation: nm-kIn 420ms var(--nm-out); }
 .nav-play .k-bit { transform-origin: 50% 0; animation: nm-kTurn 420ms var(--nm-io); }
@@ -95,16 +90,6 @@
 .nav-play .cm-s { transform-box: view-box; transform-origin: 8px 8px; animation: nm-press 280ms var(--nm-out), nm-draw 180ms var(--nm-out) 100ms backwards; }
 /* rules: the item is checked off */
 .nav-play .ru-c { animation: nm-draw 240ms var(--nm-out) 40ms backwards; }
-/* RTK: the output runs long, then is cut short */
-.nav-play .rt-p { animation: nm-nudge 360ms var(--nm-out); }
-.nav-play .rt-o { transform-origin: 0 50%; animation: nm-rtO 360ms var(--nm-io); }
-/* billion-context: both ends press in toward the line */
-.nav-play .bl-t { animation: nm-blT 340ms var(--nm-io); }
-.nav-play .bl-b { animation: nm-blB 340ms var(--nm-io); }
-.nav-play .bl-l { transform-origin: center; animation: nm-blL 340ms var(--nm-io); }
-/* context-mode: the box lets one line out */
-.nav-play .cx-b { transform-origin: 50% 100%; animation: nm-cxB 340ms var(--nm-out); }
-.nav-play .cx-a { animation: nm-cxA 340ms var(--nm-out); }
 /* another product's logo is never reshaped: only a small hop */
 .nav-s-ic.nav-play > .ic { animation: nm-hop 280ms var(--nm-out); }
 /* Usage · requests: one goes out, the answer comes back */
@@ -194,12 +179,6 @@
 @keyframes nm-nod { 0%, 100% { transform: none; } 30% { transform: translateY(-.7px); } }
 @keyframes nm-saIn { 0% { opacity: 0; transform: translateX(-3.5px) scale(.5); } 60% { opacity: 1; transform: translateX(.3px) scale(1.05); } 100% { transform: none; } }
 @keyframes nm-press { 0%, 100% { transform: none; } 30% { transform: scale(.9); } }
-@keyframes nm-rtO { 0% { transform: none; } 30% { transform: scaleX(1.9); } 65% { transform: scaleX(.45); } 100% { transform: none; } }
-@keyframes nm-blT { 0%, 100% { transform: none; } 40%, 60% { transform: translateY(1.5px); } }
-@keyframes nm-blB { 0%, 100% { transform: none; } 40%, 60% { transform: translateY(-1.5px); } }
-@keyframes nm-blL { 0%, 100% { transform: none; } 40%, 60% { transform: scaleX(1.18); } }
-@keyframes nm-cxB { 0%, 100% { transform: none; } 20% { transform: scaleY(.92); } }
-@keyframes nm-cxA { 0% { opacity: 0; transform: translateY(-3.2px); } 55% { opacity: 1; transform: translateY(.7px); } 100% { transform: none; } }
 @keyframes nm-hop { 0%, 100% { transform: none; } 35% { transform: translateY(-1.2px); } 65% { transform: translateY(.2px); } }
 @keyframes nm-rqR { 0% { opacity: 0; transform: translateX(-3px); } 60% { opacity: 1; transform: translateX(.4px); } 100% { transform: none; } }
 @keyframes nm-rqL { 0% { opacity: 0; transform: translateX(3px); } 60% { opacity: 1; transform: translateX(-.4px); } 100% { transform: none; } }

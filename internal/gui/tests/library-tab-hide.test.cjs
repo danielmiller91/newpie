@@ -1,5 +1,5 @@
 // Run with Node's test runner and Playwright on the module path; see README.md.
-// JiYiice on X: the Library's tabs (Claude plugins, RTK, context-mode, …)
+// JiYiice on X: the Library's tabs (Claude plugins, Rules, …)
 // are many, and some are never used. A right-click on a tab, in the strip
 // or the sidebar's list (from 1024 points), opens the app's menu with Hide;
 // the tab goes at once, saved as the plugin's hide setting (the one
@@ -31,7 +31,7 @@ const SCHEMA = {
   properties: { hide: { type: "string", title: "Hidden sections", description: "The Library's tabs left out of its page; agents are given what they hold as before", default: "" } },
   "x-order": ["hide"],
 };
-const TABS = ["instructions", "memory", "mcp", "skills", "hooks", "env", "subagents", "commands", "rules", "plugins", "rtk", "bili", "ctxmode"];
+const TABS = ["instructions", "memory", "mcp", "skills", "hooks", "env", "subagents", "commands", "rules", "plugins"];
 
 function serve(lang, config, posts) {
   const list = () => [{ id: "library", name: "Library", sub: "Instructions, MCP servers, skills and hooks, kept once and given to every agent", on: true, chosen: true, source: "preset", state: "active", inUse: 0, page: "library", schema: SCHEMA, config: { ...config } }];
@@ -52,7 +52,6 @@ function serve(lang, config, posts) {
     if (url.pathname === "/api/plugins/listings") return json({ listings: [] });
     if (url.pathname === "/api/plugins/github") return json({ repos: [] });
     if (url.pathname === "/api/library") return json(view);
-    if (url.pathname === "/api/library/rtk") return json({ path: "", agents: [] });
     if (url.pathname === "/api/library/market/servers" || url.pathname === "/api/library/market/skills") return json({ items: [] });
     if (url.pathname === "/api/groups") return json({ groups: [], models: [] });
     if (url.pathname === "/api/providers") return json({ providers: [], presets: [], excluded: [], gateway: { running: true, window: true }, plugins: [] });
@@ -68,11 +67,11 @@ function serve(lang, config, posts) {
 }
 
 const words = {
-  en: { hooks: "Hooks", rtk: "RTK", instructions: "Instructions", hide: (n) => `Hide ${n}`, show: (n) => `Show ${n}`, said: (n) => `${n} hidden. Right-click a section to show it again`, last: "One section always shows" },
-  zh: { hooks: "Hooks", rtk: "RTK", instructions: "指令", hide: (n) => `隐藏 ${n}`, show: (n) => `显示 ${n}`, said: (n) => `已隐藏 ${n}。右键点按任一分区可以重新显示`, last: "至少保留一个分区" },
-  "zh-TW": { hooks: "Hooks", rtk: "RTK", instructions: "指令", hide: (n) => `隱藏 ${n}`, show: (n) => `顯示 ${n}`, said: (n) => `已隱藏 ${n}。在任一分區上按右鍵可以重新顯示`, last: "至少保留一個分區" },
-  ja: { hooks: "フック", rtk: "RTK", instructions: "指示", hide: (n) => `${n} を非表示`, show: (n) => `${n} を表示`, said: (n) => `${n} を非表示にしました。セクションを右クリックすると再表示できます`, last: "少なくとも 1 つのセクションは表示されます" },
-  de: { hooks: "Hooks", rtk: "RTK", instructions: "Anweisungen", hide: (n) => `${n} ausblenden`, show: (n) => `${n} einblenden`, said: (n) => `${n} ausgeblendet. Ein Rechtsklick auf einen Bereich blendet ihn wieder ein`, last: "Ein Bereich bleibt immer sichtbar" },
+  en: { hooks: "Hooks", rules: "Rules", instructions: "Instructions", hide: (n) => `Hide ${n}`, show: (n) => `Show ${n}`, said: (n) => `${n} hidden. Right-click a section to show it again`, last: "One section always shows" },
+  zh: { hooks: "Hooks", rules: "规则", instructions: "指令", hide: (n) => `隐藏 ${n}`, show: (n) => `显示 ${n}`, said: (n) => `已隐藏 ${n}。右键点按任一分区可以重新显示`, last: "至少保留一个分区" },
+  "zh-TW": { hooks: "Hooks", rules: "規則", instructions: "指令", hide: (n) => `隱藏 ${n}`, show: (n) => `顯示 ${n}`, said: (n) => `已隱藏 ${n}。在任一分區上按右鍵可以重新顯示`, last: "至少保留一個分區" },
+  ja: { hooks: "フック", rules: "ルール", instructions: "指示", hide: (n) => `${n} を非表示`, show: (n) => `${n} を表示`, said: (n) => `${n} を非表示にしました。セクションを右クリックすると再表示できます`, last: "少なくとも 1 つのセクションは表示されます" },
+  de: { hooks: "Hooks", rules: "Regeln", instructions: "Anweisungen", hide: (n) => `${n} ausblenden`, show: (n) => `${n} einblenden`, said: (n) => `${n} ausgeblendet. Ein Rechtsklick auf einen Bereich blendet ihn wieder ein`, last: "Ein Bereich bleibt immer sichtbar" },
 };
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
@@ -122,22 +121,22 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
         await page.locator("#status", { hasText: w.said(w.hooks) }).waitFor();
         await menu.waitFor({ state: "detached" });
 
-        // RTK hidden too; then any tab's right-click lists them to show
-        await tabOf("rtk").click({ button: "right" });
+        // Rules hidden too; then any tab's right-click lists them to show
+        await tabOf("rules").click({ button: "right" });
         await menu.waitFor();
         await Promise.all([saved(), menu.locator(".rm-item").first().click()]);
         await page.waitForFunction((n) => document.querySelectorAll("#view-library .lib-tabs .opt").length === n, TABS.length - 2);
         await tabOf("instructions").click({ button: "right" });
         await menu.waitFor();
-        assert.deepEqual(await menu.locator(".rm-item .rm-name").allTextContents(), [w.hide(w.instructions), w.show(w.hooks), w.show(w.rtk)], where);
+        assert.deepEqual(await menu.locator(".rm-item .rm-name").allTextContents(), [w.hide(w.instructions), w.show(w.hooks), w.show(w.rules)], where);
         assert.equal(await menu.locator(".rm-sep").count(), 1, where);
         // the menu is in the window
         const box = await menu.boundingBox();
         assert.ok(box.x >= 0 && box.x + box.width <= width + 0.5, `${where}: the menu runs out of the window`);
         await Promise.all([saved(), menu.locator(".rm-item", { hasText: w.show(w.hooks) }).click()]);
-        assert.deepEqual(posts.at(-1)[1].config, { hide: "rtk" }, where);
+        assert.deepEqual(posts.at(-1)[1].config, { hide: "rules" }, where);
         await page.waitForFunction(() => document.querySelector('#view-library .lib-tabs .opt[data-seg="hooks"]')?.classList.contains("on"));
-        assert.deepEqual(await ids(), TABS.filter((x) => x !== "rtk"), where);
+        assert.deepEqual(await ids(), TABS.filter((x) => x !== "rules"), where);
 
         // the last tab shown can't be hidden, and says why
         config.hide = TABS.filter((x) => x !== "instructions").join(",");

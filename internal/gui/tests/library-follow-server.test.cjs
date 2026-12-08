@@ -4,7 +4,7 @@
 // a skill added there was taken for deleted by the update). Skills, MCP,
 // Instructions, Hooks, Subagents and Plugins say so in one line above their
 // body with a link to that setting; Memory says it while memory is synced;
-// RTK says nothing; nothing is said when the computer is not following.
+// Memory says nothing; nothing is said when the computer is not following.
 // The link opens Settings > Sync with the This computer row. English, Chinese,
 // Chromium and WebKit, 1100 and 420px. The API is faked.
 const assert = require("node:assert/strict");
@@ -30,9 +30,6 @@ function server(lang, sync) {
     if (url.pathname === "/api/state") return route.fulfill({ json: { agents: [], profiles: [], settings: { lang, theme: "light" } } });
     if (url.pathname === "/api/plugins") return route.fulfill({ json: { plugins: [] } });
     if (url.pathname === "/api/library") return route.fulfill({ json: lib() });
-    if (url.pathname === "/api/library/rtk") {
-      return route.fulfill({ json: { path: `${HOME}/.local/bin/rtk`, version: "0.51.0", url: "https://www.rtk-ai.app", agents: [{ id: "codex", name: "Codex", icon: "", on: true }], gain: { commands: 42, input: 9000, saved: 8000, pct: 88.9 } } });
-    }
     if (url.pathname === "/api/memory") return route.fulfill({ json: { agents: [], memories: [], digest: false, total: 0, counts: {}, scopes: [] } });
     if (url.pathname === "/api/davsync") return route.fulfill({ json: sync });
     if (url.pathname === "/api/usage/quotas") return route.fulfill({ json: [] });
@@ -49,7 +46,7 @@ const follows = { on: true, kind: "webdav", keys: true, agents: true, library: t
 const cases = [
   ["skills", follows, true], ["mcp", follows, true], ["instructions", follows, true],
   ["hooks", follows, true], ["subagents", follows, true], ["plugins", follows, true],
-  ["rtk", follows, false], ["memory", follows, false],
+  ["memory", follows, false],
   ["memory", { ...follows, memory: true }, true],
   ["skills", { ...follows, followServer: undefined }, false],
   ["skills", { ...follows, on: false }, false],

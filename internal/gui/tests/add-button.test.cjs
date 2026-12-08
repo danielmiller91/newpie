@@ -8,7 +8,7 @@
 // Also verifies: first-use (0 providers) opens Add mode directly with no #pvBack;
 // a 0-match #pvQ search carries into #addSheet .find; removing the last provider
 // enters first-use Add mode cleanly; opening/closing an editor keeps every logo
-// intact; and a new partner's dot shows in the accent button's text color.
+// intact.
 // No backend, the API is faked here.
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");

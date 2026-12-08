@@ -66,7 +66,7 @@ func agentHeld(next http.Handler) http.Handler {
 // Not theirs: the advisor (the agent named its model, and it is asked as
 // the agent), Codex's own titles, summaries and compaction, an image an
 // agent's tool draws, a Settings check (it checks the route an agent's call
-// takes), and a page's or a tool's own agent (artifacts, billion-context).
+// takes), and a page's or a tool's own agent.
 const OwnAgent = "magpie"
 
 // TranslateAgent and GroupDraftAgent are the User-Agents of two of

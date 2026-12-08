@@ -32,7 +32,7 @@ const SCHEMA = {
   properties: { hide: { type: "string", title: "Hidden sections", description: "The Library's tabs left out of its page; agents are given what they hold as before", default: "" } },
   "x-order": ["hide"],
 };
-const TABS = ["instructions", "memory", "mcp", "skills", "hooks", "env", "subagents", "commands", "rules", "plugins", "rtk", "bili", "ctxmode"];
+const TABS = ["instructions", "memory", "mcp", "skills", "hooks", "env", "subagents", "commands", "rules", "plugins"];
 
 const words = {
   en: { sections: "Sections", hidden2: "Sections · 2 hidden", hooks: "Hooks", env: "Environment variables", instructions: "Instructions", last: "One section always shows" },
@@ -61,7 +61,6 @@ function serve(lang, config, posts) {
     if (url.pathname === "/api/plugins/listings") return json({ listings: [] });
     if (url.pathname === "/api/plugins/github") return json({ repos: [] });
     if (url.pathname === "/api/library") return json(view);
-    if (url.pathname === "/api/library/rtk") return json({ path: "", agents: [] });
     if (url.pathname === "/api/library/market/servers" || url.pathname === "/api/library/market/skills") return json({ items: [] });
     if (url.pathname === "/api/groups") return json({ groups: [], models: [] });
     if (url.pathname === "/api/providers") return json({ providers: [], presets: [], excluded: [], gateway: { running: true, window: true }, plugins: [] });

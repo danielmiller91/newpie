@@ -46,8 +46,8 @@ func piPackage(t *testing.T, name string) PiPackage {
 	return PiPackage{}
 }
 
-// A package Pi loads from a version manager's Node is installed: `bili
-// plugin install pi` writes npm:billion-context into Pi's settings, and Pi
+// A package Pi loads from a version manager's Node is installed: the package
+// is listed in Pi's settings, and Pi
 // resolves it where `npm root -g` points, fnm's Node's global folder, so
 // Pi has it while the Library said "not installed" (@wangdepan on X, fnm
 // on macOS). Each manager's Nodes are read whether or not PATH reaches
@@ -67,13 +67,13 @@ func TestPiPackageInAVersionManagersNode(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			h := sandbox(t)
 			piGlobalRootsHere(t)
-			write(t, filepath.Join(h, ".pi", "agent", "settings.json"), `{"packages": ["npm:billion-context"]}`)
-			if p := piPackage(t, "billion-context"); p.Installed {
+			write(t, filepath.Join(h, ".pi", "agent", "settings.json"), `{"packages": ["npm:pi-web-access"]}`)
+			if p := piPackage(t, "pi-web-access"); p.Installed {
 				t.Fatalf("installed with no Node: %+v", p)
 			}
-			node(t, filepath.Join(h, filepath.FromSlash(c.prefix)), "billion-context", "0.4.2")
-			if p := piPackage(t, "billion-context"); !p.Installed || p.Version != "0.4.2" {
-				t.Errorf("billion-context in %s's Node = %+v, want installed at 0.4.2", c.name, p)
+			node(t, filepath.Join(h, filepath.FromSlash(c.prefix)), "pi-web-access", "0.4.2")
+			if p := piPackage(t, "pi-web-access"); !p.Installed || p.Version != "0.4.2" {
+				t.Errorf("pi-web-access in %s's Node = %+v, want installed at 0.4.2", c.name, p)
 			}
 		})
 	}

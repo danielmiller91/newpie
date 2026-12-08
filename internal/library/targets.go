@@ -1977,3 +1977,5 @@ func takenBy(kind, what string) string {
 	}
 	return "\n  agents here that take " + what + ": " + strings.Join(ids, ", ")
 }
+
+var detected = agent.Detected

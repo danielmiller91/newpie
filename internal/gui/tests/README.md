@@ -1695,7 +1695,7 @@ search carries into the catalog search; opening and closing an editor keeps
 every logo intact; returning via `#pvBack` or Escape restores the list's
 saved scroll position and focuses "Add provider" with no blank room left;
 first use and removing the last provider open Add mode cleanly without a back
-button; and a new partner's dot shows in the button's text colour; in both
+button; in both
 engines, English and Chinese, wide, app-sized and narrow.
 
 `provider-back.test.cjs` is the way back from what opens under Providers
@@ -3422,16 +3422,6 @@ older assets; `ARTIFACT_DIR` keeps a screenshot of each.
 
 ```sh
 node --test internal/gui/tests/ledger-badge-narrow.test.cjs
-```
-
-`library-rtk-nohook.test.cjs` checks that an agent RTK has no hook for
-(DeepSeek Harness) is listed in Library › RTK with a No RTK hook tag saying
-why, and that its switch can't be turned on, while Pi's can. Grok Build's
-tag gives its own reason and rtk-ai/rtk#2136, never dsh's #3847. English
-and Chinese, Chromium and WebKit.
-
-```sh
-node --test internal/gui/tests/library-rtk-nohook.test.cjs
 ```
 
 ## Local Provider Discovery

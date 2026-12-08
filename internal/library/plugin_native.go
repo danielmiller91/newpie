@@ -1,6 +1,7 @@
 package library
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,7 +17,9 @@ import (
 	"time"
 
 	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/claudecode"
 	"github.com/yetone/magpie/internal/edit"
+	"github.com/yetone/magpie/internal/proc"
 )
 
 // A library plugin given to an agent that has a plugin system of its own
@@ -76,7 +79,36 @@ var nativeDelivery = !testing.Testing()
 
 // nativeRun runs an agent's own plugin command. A var for tests.
 var nativeRun = func(bin string, env []string, args ...string) (string, error) {
-	return ctxRun(bin, env, args...)
+	const timeout = 5 * time.Minute
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	cmd := proc.CommandContext(ctx, bin, args...)
+	cmd.Dir = home()
+	dirs := []string{filepath.Dir(bin)}
+	if node := proc.FindTool("node"); node != "" {
+		d := filepath.Dir(node)
+		if !slices.Contains(filepath.SplitList(os.Getenv("PATH")), d) && dirs[0] != d {
+			dirs = append(dirs, d)
+		}
+	}
+	if path := os.Getenv("PATH"); path != "" {
+		dirs = append(dirs, path)
+	}
+	cmd.Env = append(os.Environ(), "PATH="+strings.Join(dirs, string(os.PathListSeparator)))
+	cmd.Env = append(cmd.Env, env...)
+	out, err := cmd.CombinedOutput()
+	text := strings.TrimSpace(string(out))
+	name := strings.TrimSuffix(filepath.Base(bin), ".exe")
+	if err != nil {
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+			return text, fmt.Errorf("%s %s didn't finish in %s", name, strings.Join(args, " "), timeout)
+		}
+		if text == "" {
+			text = err.Error()
+		}
+		return text, fmt.Errorf("%s %s: %s", name, strings.Join(args, " "), lastLines(text, 4))
+	}
+	return text, nil
 }
 
 // nativeBin is an agent's command, "" when it has none here. A var for
@@ -85,7 +117,13 @@ var nativeBin = func(a *agent.Agent) string {
 	if a.CLIMissing() {
 		return ""
 	}
-	return ctxBin(a)
+	if bin := a.BinPath(); bin != "" {
+		return bin
+	}
+	if a.ID == "claude" {
+		return claudecode.Find()
+	}
+	return ""
 }
 
 // nativeMu keeps one native delivery at a time.
@@ -609,13 +647,65 @@ func claudeLane(a *agent.Agent, bin string) *nativeLane {
 
 // ---- Codex -------------------------------------------------------------------------
 
+func nativeCodexRead(home string) (markets, plugins map[string]any, err error) {
+	path := filepath.Join(home, "config.toml")
+	fi, err := os.Stat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil, nil
+	}
+	if err != nil {
+		return nil, nil, err
+	}
+	codexRead.mu.Lock()
+	r, ok := codexRead.of[path]
+	codexRead.mu.Unlock()
+	if ok && os.SameFile(r.fi, fi) && r.fi.Size() == fi.Size() && r.fi.ModTime().Equal(fi.ModTime()) {
+		return r.markets, r.plugins, nil
+	}
+	raw, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil, nil
+	}
+	if err != nil {
+		return nil, nil, err
+	}
+	var doc struct {
+		Marketplaces map[string]any `toml:"marketplaces"`
+		Plugins      map[string]any `toml:"plugins"`
+	}
+	if err := edit.UnmarshalTOML(edit.TOMLWithout(raw, "projects"), &doc); err != nil {
+		return nil, nil, fmt.Errorf("config.toml: %w", err)
+	}
+	if time.Since(fi.ModTime()) > codexReadSettled {
+		codexRead.mu.Lock()
+		if codexRead.of == nil {
+			codexRead.of = map[string]codexReadOf{}
+		}
+		codexRead.of[path] = codexReadOf{fi, doc.Marketplaces, doc.Plugins}
+		codexRead.mu.Unlock()
+	}
+	return doc.Marketplaces, doc.Plugins, nil
+}
+
+const codexReadSettled = 2 * time.Second
+
+var codexRead struct {
+	mu sync.Mutex
+	of map[string]codexReadOf
+}
+
+type codexReadOf struct {
+	fi               os.FileInfo
+	markets, plugins map[string]any
+}
+
 // codexMagpiePlugins are the plugins of magpie's marketplace Codex has
 // on in its config.toml (home is its CODEX_HOME).
 func codexMagpiePlugins(home string) []string {
 	if home == "" {
 		home = codexDir()
 	}
-	_, plugins, err := ctxCodexRead(&agent.Agent{Dir: home})
+	_, plugins, err := nativeCodexRead(home)
 	if err != nil {
 		return nil
 	}
@@ -636,11 +726,10 @@ func codexLane(a *agent.Agent, bin string) *nativeLane {
 		home = codexDir()
 	}
 	env := []string{"CODEX_HOME=" + home}
-	x := &agent.Agent{Dir: home}
-	ln := &nativeLane{key: "codex", agent: "codex", name: a.Name, files: []string{ctxCodexConfig(x)}}
+	ln := &nativeLane{key: "codex", agent: "codex", name: a.Name, files: []string{filepath.Join(home, "config.toml")}}
 	id := func(name string) string { return name + "@" + nativeMarket }
 	ln.has = func(name string) (bool, error) {
-		_, plugins, err := ctxCodexRead(x)
+		_, plugins, err := nativeCodexRead(home)
 		if err != nil {
 			return false, err
 		}
@@ -648,7 +737,7 @@ func codexLane(a *agent.Agent, bin string) *nativeLane {
 		return ok && p["enabled"] != false, nil
 	}
 	ln.elsewhere = func(b *Plugin) string {
-		_, plugins, err := ctxCodexRead(x)
+		_, plugins, err := nativeCodexRead(home)
 		if err != nil {
 			return ""
 		}
@@ -662,7 +751,7 @@ func codexLane(a *agent.Agent, bin string) *nativeLane {
 		return ""
 	}
 	market := func() (string, bool) {
-		markets, _, err := ctxCodexRead(x)
+		markets, _, err := nativeCodexRead(home)
 		if err != nil {
 			return "", false
 		}
@@ -690,7 +779,7 @@ func codexLane(a *agent.Agent, bin string) *nativeLane {
 		return err
 	}
 	ln.drop = func(name string) error {
-		_, plugins, err := ctxCodexRead(x)
+		_, plugins, err := nativeCodexRead(home)
 		if err != nil {
 			return err
 		}

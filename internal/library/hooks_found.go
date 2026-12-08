@@ -49,24 +49,8 @@ type FoundHook struct {
 	// Joins is the library hook it is the same as, for another agent:
 	// bringing it in ticks this agent for that hook
 	Joins string `json:"joins,omitempty"`
-	// Own: written by a tool magpie runs from another tab ("rtk", RTK's
-	// installer), which takes it out there; the page doesn't list it
-	Own string `json:"own,omitempty"`
-
 	entry json.RawMessage
 	canon string // the entry written one way, as the records compare it
-}
-
-// foundOwner is the tool of magpie's another tab that writes a hook with
-// this command: RTK's installer writes "rtk hook <agent>" (rtk.go), Gemini's
-// as rtk-hook-gemini.
-func foundOwner(cmds []string) string {
-	for _, c := range cmds {
-		if strings.Contains(c, "rtk hook ") || strings.Contains(c, "rtk-hook-") {
-			return "rtk"
-		}
-	}
-	return ""
 }
 
 // foundHooksOf lists the hooks of these agents that no record of magpie's
@@ -222,7 +206,6 @@ func foundHook(l *Library, id string, sp *hookSpec, ev string, e json.RawMessage
 			f.Timeout /= 1000
 		}
 	}
-	f.Own = foundOwner(f.Commands)
 	switch {
 	case why != "":
 	case len(handlers) != 1:

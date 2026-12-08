@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -110,7 +111,7 @@ func TestClaudeDesktopManagedMCP(t *testing.T) {
 	if !slices.Equal(managedNames(m), []string{"mine", "clash", "web"}) {
 		t.Fatalf("managedMcpServers: %v", m)
 	}
-	if !jsonEqual(m[:2], users) {
+	if !reflect.DeepEqual(m[:2], users) {
 		t.Errorf("the user's entries changed: %v, were %v", m[:2], users)
 	}
 
@@ -137,7 +138,7 @@ func TestClaudeDesktopManagedMCP(t *testing.T) {
 		}
 	}
 	ok(t)(SaveServer("web", Server{Name: "web", Transport: "http", URL: "https://example.com/mcp", Agents: []string{}}))
-	if m := managedOf(t, pf); !jsonEqual(m, users) {
+	if m := managedOf(t, pf); !reflect.DeepEqual(m, users) {
 		t.Errorf("after web is off: %v, the user's were %v", m, users)
 	}
 	if s := read(t, pf); !strings.Contains(s, `"inferenceGatewayBaseUrl": "http://127.0.0.1:3425"`) {

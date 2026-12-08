@@ -492,10 +492,6 @@ type Agent struct {
 	// that is known yet, and the proxy and where it is set; ok with no
 	// proxy when it sends them straight there (see codex_proxy.go).
 	viaProxy func() (ok, known bool, proxy, from string)
-	// through, when set, puts magpie's provider in the agent's config at
-	// the gateway behind a proxy's prefix ("" for the gateway itself):
-	// Hermes's, through billion-context's /bili/ (HermesThrough)
-	through func(prefix string) error
 	// offSeen, while set, has setUp look past the user's switch-off
 	// (Disconnected): Apply asks whether a value the user picked by hand
 	// put the agent on magpie again

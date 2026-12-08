@@ -859,7 +859,7 @@ func claudeIn(at place) *Agent {
 	// their own sign-ins, which the gateway takes off at its door
 	// (gateway.takeLocalPathKey): its requests upstream are as before,
 	// and it stays signed in when that is turned on or off. Not behind a
-	// proxy or billion-context's lane, which magpie doesn't make forward
+	// proxy, which magpie doesn't make forward
 	// a path of its own: there the key takes the sign-in's place.
 	// Kept in the stash, where set("") and Unwire leave it for the next
 	// time it is routed.
@@ -872,8 +872,7 @@ func claudeIn(at place) *Agent {
 			return false
 		}
 		u := env("ANTHROPIC_BASE_URL")
-		_, _, bili := biliLane(u)
-		return !bili && !claudeProxied(at, path, u)
+		return !claudeProxied(at, path, u)
 	}
 	keepSignIn := func() bool { return stashShared()[loginKey] == "claudeai" && signInHere() }
 	// claudeGW is the gateway's address as Claude Code is given it: with
@@ -889,15 +888,6 @@ func claudeIn(at place) *Agent {
 		u := env("ANTHROPIC_BASE_URL")
 		if claudeProxied(at, path, u) {
 			return u
-		}
-		// behind billion-context's lane (its plugin's …/bili/<upstream>):
-		// the gateway takes the upstream's place, so Claude Code goes
-		// through bili to magpie whether bili or magpie came first, and
-		// after the gateway's port moved (XueYukii on X, #7846). What it
-		// forwarded to before is stashed with the user's endpoint and
-		// comes back behind the lane on Disconnect.
-		if p, _, ok := biliLane(u); ok {
-			return p + at.gw()
 		}
 		return claudeGW()
 	}

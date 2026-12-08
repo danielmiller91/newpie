@@ -2,7 +2,7 @@ package tui
 
 // The library page: the instructions, MCP servers and skills magpie gives
 // the agents, which agents get each, what the agents have that the library
-// doesn't, and RTK's hook in each — what the app's Library view does, in
+// doesn't — what the app's Library view does, in
 // the terminal.
 
 import (
@@ -24,7 +24,7 @@ import (
 
 // libRow is one line of the page.
 type libRow struct {
-	kind  string // instructions, mcp, skill, found-mcp, found-skill, same-skill, rtk
+	kind  string // instructions, mcp, skill, found-mcp, found-skill, same-skill
 	name  string
 	about string   // what it runs, or what it is
 	on    []string // the agents that get it (or have it, when found)
@@ -97,23 +97,6 @@ func (m *model) reloadLibrary() {
 	for _, f := range v.SameNameSkills {
 		m.lib = append(m.lib, libRow{kind: "same-skill", name: f.Name, about: f.Description, on: f.Agents})
 	}
-	if rv := library.ReadRTK(); rv.Path != "" || len(rv.Agents) > 0 {
-		r := libRow{kind: "rtk", name: "RTK"}
-		switch {
-		case rv.Path == "":
-			r.about = tr("not installed") + " · " + rv.URL
-		case rv.Gain != nil:
-			r.about = trf("%s · %s tokens saved", rv.Version, fmtTokens(int(rv.Gain.Saved)))
-		default:
-			r.about = rv.Version
-		}
-		for _, a := range rv.Agents {
-			if a.On {
-				r.on = append(r.on, a.ID)
-			}
-		}
-		m.lib = append(m.lib, r)
-	}
 	m.lrow = clamp(m.lrow, len(m.lib))
 }
 
@@ -180,7 +163,7 @@ func (m model) updateLibrary(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch key {
 	case "enter", " ":
 		switch r.kind {
-		case "instructions", "mcp", "skill", "rtk":
+		case "instructions", "mcp", "skill":
 			m.openLibAgents(r)
 		case "same-skill":
 			m.flash, m.flashOK = trf("the library has another %s · u gives these agents the library's in its place, their own kept with the backups", r.name), true
@@ -322,12 +305,6 @@ func (m model) libOptions(r libRow) []agent.Option {
 		}
 		out = append(out, agent.Option{Value: id, Note: note + "  " + name})
 	}
-	if r.kind == "rtk" {
-		for _, a := range library.ReadRTK().Agents {
-			add(a.ID, a.Name)
-		}
-		return out
-	}
 	for _, a := range m.libAgents {
 		has := map[string]bool{"instructions": a.Instructions != "", "mcp": a.MCP != "", "skill": a.Skills != ""}[r.kind]
 		if has {
@@ -352,50 +329,33 @@ func (m *model) openLibAgents(r libRow) {
 				text string
 				ok   = true
 			)
-			if r.kind == "rtk" {
-				v, err := library.SetRTK(id, on)
-				if err != nil {
-					return nil, err.Error(), false
-				}
-				r.on = nil
-				for _, a := range v.Agents {
-					if a.On {
-						r.on = append(r.on, a.ID)
-					}
-				}
-				text = trf("RTK %s for %s", map[bool]string{true: tr("on"), false: tr("off")}[on], m.libName(id))
-				if len(v.Restart) > 0 {
-					text += " · " + trf("restart %s for it to take effect", strings.Join(v.Restart, ", "))
-				}
+			agents := slices.Clone(r.on)
+			if on {
+				agents = append(agents, id)
 			} else {
-				agents := slices.Clone(r.on)
-				if on {
-					agents = append(agents, id)
-				} else {
-					agents = slices.DeleteFunc(agents, func(a string) bool { return a == id })
-				}
-				var (
-					res *library.Result
-					err error
-				)
-				switch r.kind {
-				case "instructions":
-					res, err = library.SaveInstructions(library.InstructionsChange{Agents: agents})
-				case "mcp":
-					res, err = library.ServerAgents(r.name, agents)
-				case "skill":
-					res, err = library.SkillAgents(r.name, agents)
-				}
-				if err != nil {
-					return nil, err.Error(), false
-				}
-				r.on = agents
-				said := trf("%s given to %s", r.name, m.libName(id))
-				if !on {
-					said = trf("%s taken from %s", r.name, m.libName(id))
-				}
-				text, ok = libSaid(&library.Result{Problems: res.Problems}, said)
+				agents = slices.DeleteFunc(agents, func(a string) bool { return a == id })
 			}
+			var (
+				res *library.Result
+				err error
+			)
+			switch r.kind {
+			case "instructions":
+				res, err = library.SaveInstructions(library.InstructionsChange{Agents: agents})
+			case "mcp":
+				res, err = library.ServerAgents(r.name, agents)
+			case "skill":
+				res, err = library.SkillAgents(r.name, agents)
+			}
+			if err != nil {
+				return nil, err.Error(), false
+			}
+			r.on = agents
+			said := trf("%s given to %s", r.name, m.libName(id))
+			if !on {
+				said = trf("%s taken from %s", r.name, m.libName(id))
+			}
+			text, ok = libSaid(&library.Result{Problems: res.Problems}, said)
 			return m.libOptions(r), text, ok
 		},
 	}
@@ -635,7 +595,6 @@ func (m model) viewLibrary() string {
 		"found-mcp":    tr("mcp servers in your agents, not in the library"),
 		"found-skill":  tr("skills in your agents, not in the library"),
 		"same-skill":   tr("your agents' own skills by a library skill's name · u uses the library's"),
-		"rtk":          tr("rtk · its hook in each agent, by RTK's own installer"),
 	}
 	// the rows around the cursor, as many as fit
 	visible := max(4, m.h-6)

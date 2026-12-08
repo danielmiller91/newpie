@@ -31,10 +31,9 @@ func TestSignInAndLibraryFilesAreNoAgent(t *testing.T) {
 			signIn: files{"auth.json": `{"tokens":{}}`, "skills/my-skill/SKILL.md": "x"},
 			synced: files{
 				"AGENTS.md":            "Use tabs.\n",
-				"RTK.md":               "rtk\n",
 				"hooks.json":           `{"hooks":{}}`,
 				"agents/reviewer.toml": "name = \"reviewer\"\n",
-				"config.toml":          "[mcp_servers.fs]\ncommand = \"npx\"\n\n[shell_environment_policy]\nset = { A = \"1\" }\n\n[sandbox_workspace_write]\nwritable_roots = [\"/home/me/.local/share/rtk\"]\n",
+				"config.toml":          "[mcp_servers.fs]\ncommand = \"npx\"\n\n[shell_environment_policy]\nset = { A = \"1\" }\n",
 			},
 			own: []files{
 				{"config.toml": "model = \"gpt-5.5\"\n\n[mcp_servers.fs]\ncommand = \"npx\"\n"},
@@ -49,7 +48,6 @@ func TestSignInAndLibraryFilesAreNoAgent(t *testing.T) {
 			signIn: files{".credentials.json": `{"claudeAiOauth":{}}`, "skills/my-skill/SKILL.md": "x"},
 			synced: files{
 				"CLAUDE.md":          "Use tabs.\n",
-				"RTK.md":             "rtk\n",
 				"agents/reviewer.md": "---\nname: reviewer\n---\n",
 				"commands/review.md": "p\n",
 				"rules/style.md":     "b\n",
@@ -112,7 +110,7 @@ func TestLibraryFilesAreNoSharedFolder(t *testing.T) {
 		}, "argv.json"},
 		{"copilot", ".copilot", func(home string) *Agent { return copilot(home, filepath.Join(home, ".config")) }, map[string]string{
 			"copilot-instructions.md": "Use tabs.\n", "mcp-config.json": `{"mcpServers":{}}`, "agents/reviewer.agent.md": "x",
-			"hooks/rtk-rewrite.json": "{}", "skills/my-skill/SKILL.md": "x",
+			"skills/my-skill/SKILL.md": "x",
 		}, "ide/lock.json"},
 	}
 	for _, tc := range cases {

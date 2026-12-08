@@ -441,8 +441,7 @@ func TestT3CodeKeepsTheUsersSettings(t *testing.T) {
 
 // T3 Code runs Claude Code with magpie's instance env, and Claude Code puts
 // its own settings' env over that, so an ANTHROPIC_BASE_URL in
-// ~/.claude/settings.json (CC Switch's proxy, Billion Context's
-// 127.0.0.1:18787: karissasel_ on X) took T3's requests there. Check said
+// ~/.claude/settings.json took T3's requests there. Check said
 // so, and Reconnect, which wrote the instance again, couldn't change it:
 // the row stayed "no longer goes through magpie" while Reconnect said it
 // did (jimlee0824v2 on X). Now the instance's launch arguments carry the
