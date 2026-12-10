@@ -2055,6 +2055,17 @@ update, Settings' and the update's ask all do it. See
 
 ### When an update downloads
 
+The fork reads `update-feed/latest.json` from the main branch of
+`danielmiller91/newpie`. Every, Daily and Stable share that release.
+GitHub fallback reads the release checksums and Ed25519 signature.
+The fork's fourth version component orders revisions of the same base.
+The What's new settings rows accept three- and four-component releases.
+Both macOS release jobs ad-hoc sign and strictly verify the app before packaging.
+Staging accepts matching ad-hoc identities after strictly verifying the staged app.
+It also accepts two unsigned bundles. A staged bundle replacing
+a team-signed installation must pass strict signature verification and
+name the installed team.
+
 With downloads automatic (`NoAutoDownload` off, the default), a version
 magpie finds is downloaded at once, in the background, by whichever check
 found it: the clock's (`checkByClock`, 5 s after start, then every

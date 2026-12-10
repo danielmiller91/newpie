@@ -1,5 +1,5 @@
 // Package update keeps magpie current. Builds are published as GitHub
-// releases of yetone/magpie-releases; usemagpie.ai/api/latest describes the
+// releases of danielmiller91/newpie; update-feed/latest.json describes the
 // newest one: its version, notes, and every file with its SHA-256.
 //
 // The macOS app replaces its own bundle: the new zip is downloaded, checked
@@ -42,7 +42,7 @@ import (
 	"github.com/yetone/magpie/internal/winarm"
 )
 
-// Site is magpie's home; its /api/latest is the update feed.
+// Site is magpie's home.
 const Site = "https://usemagpie.ai"
 
 // Feed is where the newest release is described. MAGPIE_UPDATE_FEED points
@@ -235,7 +235,7 @@ func Newer(a, b string) bool {
 	if x == nil || y == nil {
 		return false
 	}
-	for i := range 3 {
+	for i := range x.n {
 		if x.n[i] != y.n[i] {
 			return x.n[i] > y.n[i]
 		}
@@ -279,7 +279,7 @@ func comparePre(a, b string) int {
 }
 
 type semver struct {
-	n   [3]int
+	n   [4]int
 	pre string
 }
 
@@ -289,7 +289,7 @@ func parse(v string) *semver {
 	v, _, _ = strings.Cut(v, "+")
 	v, pre, _ := strings.Cut(v, "-")
 	parts := strings.Split(v, ".")
-	if len(parts) != 3 {
+	if len(parts) < 3 || len(parts) > 4 {
 		return nil
 	}
 	var s semver
@@ -454,24 +454,40 @@ func Stage(ctx context.Context, rel *Release, bundle string) (string, error) {
 // sameSigner accepts app only if its signature is intact and made by the
 // team that signed the bundle it replaces.
 func sameSigner(ctx context.Context, bundle, app string) error {
-	if b, err := proc.CommandContext(ctx, "codesign", "--verify", "--deep", "--strict", app).CombinedOutput(); err != nil {
-		return fmt.Errorf("the downloaded app's signature is broken: %s", strings.TrimSpace(string(b)))
+	want, err := team(ctx, bundle)
+	if err != nil {
+		return err
 	}
-	want, got := team(ctx, bundle), team(ctx, app)
+	got, err := team(ctx, app)
+	if err != nil {
+		return err
+	}
 	if want != got {
 		return fmt.Errorf("the downloaded app is signed by %q, not %q", got, want)
+	}
+	if got == "unsigned" {
+		return nil
+	}
+	if b, err := proc.CommandContext(ctx, "codesign", "--verify", "--deep", "--strict", app).CombinedOutput(); err != nil {
+		return fmt.Errorf("the downloaded app's signature is broken: %s", strings.TrimSpace(string(b)))
 	}
 	return nil
 }
 
-func team(ctx context.Context, app string) string {
-	b, _ := proc.CommandContext(ctx, "codesign", "-dv", app).CombinedOutput()
+func team(ctx context.Context, app string) (string, error) {
+	b, err := proc.CommandContext(ctx, "codesign", "-dv", app).CombinedOutput()
+	if err != nil {
+		if strings.TrimSpace(string(b)) == app+": code object is not signed at all" {
+			return "unsigned", nil
+		}
+		return "", fmt.Errorf("read app signature: %w: %s", err, strings.TrimSpace(string(b)))
+	}
 	for _, l := range strings.Split(string(b), "\n") {
-		if v, ok := strings.CutPrefix(l, "TeamIdentifier="); ok && v != "not set" {
-			return v
+		if v, ok := strings.CutPrefix(l, "TeamIdentifier="); ok {
+			return v, nil
 		}
 	}
-	return ""
+	return "", fmt.Errorf("codesign gave no team identity for %s", app)
 }
 
 // stagedName is what the new app is unpacked as in stageDir. Neither it

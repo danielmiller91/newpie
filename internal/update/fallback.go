@@ -15,47 +15,21 @@ import (
 	"github.com/yetone/magpie/internal/source"
 )
 
-// A network that lets github.com through and nothing else (a company's
-// allow list: ssharpcc on X) can't reach usemagpie.ai's feed. When the
-// default feed fails, the newest release is read from GitHub itself:
-// yetone/magpie-releases' API, or, when the API is rate-limited, the
-// release page's redirect and the SHA256SUMS beside the files. Nothing
-// is configured. The result goes through Release.verify like the feed's,
-// and here a release must be signed whatever its version: the feed is the
-// only thing that may carry an unsigned old release, and this isn't the
-// feed. The files themselves are on github.com (Asset.GitHub), which
-// download already takes, with its API route.
-//
-// The Stable and Daily channels are the site's choice (a release a week,
-// a release a day), which GitHub's own release list can't give. The site
-// makes the pick and .github/workflows/channels.yml copies it each hour to
-// GitHub, as <channel>.json on yetone/magpie's channels branch
-// (channelsRepo, channelsRef): on Stable or Daily the release GitHub gives
-// is that pick's tag, never the newest (coldin04 on X: GitHub only on
-// Daily still asked usemagpie.ai, and couldn't update without it). The
-// pick names a version and nothing else; what is installed is held to the
-// signature as any other release is.
-
 // releaseRepo is where releases are published.
-const releaseRepo = "yetone/magpie-releases"
+const releaseRepo = "danielmiller91/newpie"
 
-// feedWait is how long the feed has to answer when GitHub stands behind
-// it: a network that drops usemagpie.ai's packets would otherwise hold
-// the check for the client's ten minutes. A var for tests.
+// feedWait bounds the wait for the fork's manifest before GitHub release fallback.
 var feedWait = 20 * time.Second
 
 // siteFeed is the default feed; a var for tests.
-var siteFeed = Site + "/api/latest"
+var siteFeed = "https://raw.githubusercontent.com/" + releaseRepo + "/main/update-feed/latest.json"
 
 // maxSmall bounds SHA256SUMS and its signature.
 const maxSmall = 1 << 20
 
-// channelsRepo and channelsRef are where GitHub keeps each channel's pick:
-// <channel>.json ({"version": "0.1.5000", "urgent": false}) on that
-// branch. Vars for tests.
 var (
-	channelsRepo = "yetone/magpie"
-	channelsRef  = "channels"
+	channelsRepo = releaseRepo
+	channelsRef  = "main"
 )
 
 // fallsBack says whether a failed feed goes on to GitHub: the default
@@ -135,7 +109,7 @@ type ghFile struct {
 // user gave). A pick that can't be read is an error, never the newest
 // release: that would hand a week's releases to someone who chose one.
 func githubPick(ctx context.Context, channel string) (string, error) {
-	name := url.PathEscape(channel) + ".json"
+	name := "update-feed/latest.json"
 	b, err := githubSmall(ctx,
 		smallTry{u: fmt.Sprintf("%s/repos/%s/contents/%s?ref=%s", githubAPI, channelsRepo, name, url.QueryEscape(channelsRef)), accept: "application/vnd.github.raw"},
 		smallTry{u: mirrored(mirrorOf(ctx), fmt.Sprintf("%s/%s/raw/%s/%s", githubWeb, channelsRepo, channelsRef, name))})

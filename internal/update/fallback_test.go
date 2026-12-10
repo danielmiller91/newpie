@@ -62,7 +62,7 @@ func newFallbackWorld(t *testing.T, version string) *fallbackWorld {
 	w.srv = httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		if ch, ok := strings.CutPrefix(r.URL.Path, "/repos/"+channelsRepo+"/contents/"); ok {
 			w.pickAPIHits.Add(1)
-			body, ok := w.picks[strings.TrimSuffix(ch, ".json")]
+			body, ok := w.picks[ch]
 			switch {
 			case w.limited:
 				http.Error(rw, "rate limit exceeded", 403)
@@ -75,7 +75,7 @@ func newFallbackWorld(t *testing.T, version string) *fallbackWorld {
 		}
 		if ch, ok := strings.CutPrefix(r.URL.Path, "/"+channelsRepo+"/raw/"+channelsRef+"/"); ok {
 			w.pickRawHits.Add(1)
-			if body, ok := w.picks[strings.TrimSuffix(ch, ".json")]; ok {
+			if body, ok := w.picks[ch]; ok {
 				rw.Write([]byte(body))
 			} else {
 				http.NotFound(rw, r)
