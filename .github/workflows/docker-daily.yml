@@ -1,6 +1,6 @@
 name: Docker daily
 
-# ghcr.io/yetone/magpie:daily is the image of the Daily channel's release
+# ghcr.io/danielmiller91/newpie:daily is the image of the Daily channel's release
 # (Settings › Update channel › Daily; fishmagic80 on X, YaoFur's Renovate
 # before that): once a day, the newest release out by 20:00 UTC (04:00 in
 # China) whose own CI run passed and that has all its files, or an urgent
@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/magpie
+  IMAGE: ghcr.io/${{ github.repository }}
   FEED: https://usemagpie.ai/api/latest?channel=daily
 
 jobs:

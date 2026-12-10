@@ -19905,7 +19905,7 @@ function renderSettings() {
   if (setTab === "about") setHold(upd); // About opened first shows with its buttons
   // what changed in this version, and in one waiting; a build from source
   // has no notes
-  if (/^v?\d+\.\d+\.\d+$/.test(s.version || "")) {
+  if (/^v?\d+\.\d+\.\d+(?:\.\d+)?$/.test(s.version || "")) {
     const notes = el("button", "text", t("Open"));
     notes.onclick = () => openWhatsNew(notes);
     row(t("What's new"), t("The release notes since the last update"), "", notes).classList.add("whatsnew-row");

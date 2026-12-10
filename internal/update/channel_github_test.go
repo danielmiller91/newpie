@@ -21,8 +21,7 @@ func pickWorld(t *testing.T) *fallbackWorld {
 	t.Helper()
 	w := newFallbackWorld(t, "0.1.4000")
 	w.newest = "v0.1.4001"
-	w.picks[settings.UpdateStable] = `{"version":"0.1.4000","urgent":false}`
-	w.picks[settings.UpdateDaily] = `{"version":"0.1.4000","urgent":false}`
+	w.picks["update-feed/latest.json"] = `{"version":"0.1.4000","urgent":false}`
 	return w
 }
 
@@ -95,9 +94,9 @@ func TestGitHubOnlyWithoutAPickIsAnError(t *testing.T) {
 		t.Run(body, func(t *testing.T) {
 			w := pickWorld(t)
 			if body == "" {
-				delete(w.picks, settings.UpdateDaily)
+				delete(w.picks, "update-feed/latest.json")
 			} else {
-				w.picks[settings.UpdateDaily] = body
+				w.picks["update-feed/latest.json"] = body
 			}
 			feed := siteDown(t, w)
 			sourceFor(t, settings.UpdateSourceGitHub)
