@@ -1,0 +1,76 @@
+{
+  "version": "0.2.5875.2",
+  "notes": "## Installation\n\nmacOS: open the dmg and drag magpie.app onto the Applications shortcut in\nthe dmg. This build is ad-hoc signed and has no notarization; if macOS says magpie.app\nis damaged, or that Apple could not verify it, or that it is from an unidentified\ndeveloper, run this in Terminal, then open the app from Applications:\n\n    xattr -dr com.apple.quarantine /Applications/magpie.app\n\nApple Silicon Macs use the arm64 dmg; Intel Macs use the amd64 dmg.\n\n\n**Full Changelog**: https://github.com/danielmiller91/newpie/compare/v0.2.5875.1...v0.2.5875.2",
+  "url": "https://github.com/danielmiller91/newpie/releases/tag/v0.2.5875.2",
+  "assets": {
+    "magpie-darwin-amd64.zip": {
+      "url": "https://github.com/danielmiller91/newpie/releases/download/v0.2.5875.2/magpie-darwin-amd64.zip",
+      "size": 45869199,
+      "sha256": "46c2ab3cca4cd70fbb90f9b8f01b506c3ef9a54285c4a8cf6334dd53b735e384"
+    },
+    "magpie-darwin-arm64.zip": {
+      "url": "https://github.com/danielmiller91/newpie/releases/download/v0.2.5875.2/magpie-darwin-arm64.zip",
+      "size": 42410159,
+      "sha256": "9d300567baa52d67f2df78ba3ce7576159a6a32ddceb7339dafcc56539afe0c7"
+    },
+    "magpie-linux-amd64": {
+      "url": "https://github.com/danielmiller91/newpie/releases/download/v0.2.5875.2/magpie-linux-amd64",
+      "size": 107181976,
+      "sha256": "924435743eaa766c3b81ea52ccc79b19f254934e3155a71fbc191ee1212a3883"
+    },
+    "magpie-linux-arm64": {
+      "url": "https://github.com/danielmiller91/newpie/releases/download/v0.2.5875.2/magpie-linux-arm64",
+      "size": 98655072,
+      "sha256": "2bb3d35ec4ba4b2382af6726268341637ad9583daf28d98524f9670afd44fe7b"
+    },
+    "magpie-windows-amd64.exe": {
+      "url": "https://github.com/danielmiller91/newpie/releases/download/v0.2.5875.2/magpie-windows-amd64.exe",
+      "size": 112818688,
+      "sha256": "0af7c0117b82b94831b58037de3281b855f2882401ecdd2e64cb7620c03c8ac9"
+    },
+    "magpie-windows-arm64.exe": {
+      "url": "https://github.com/danielmiller91/newpie/releases/download/v0.2.5875.2/magpie-windows-arm64.exe",
+      "size": 103253504,
+      "sha256": "b8be41a05a7dde1140878982e3dee57aaf6bfb46d559b24fb4323ebc1b399709"
+    },
+    "magpie-cli-darwin-amd64": {
+      "url": "https://github.com/danielmiller91/newpie/releases/download/v0.2.5875.2/magpie-cli-darwin-amd64",
+      "size": 97551568,
+      "sha256": "611d7a30040cdf8c160451a20d771602a79651be0e74dd2da65e234e6964b3cf"
+    },
+    "magpie-cli-darwin-arm64": {
+      "url": "https://github.com/danielmiller91/newpie/releases/download/v0.2.5875.2/magpie-cli-darwin-arm64",
+      "size": 90197810,
+      "sha256": "1b8ab0230643603ecb4f8ee33c9b2e1a9354903919e1a0e7d19c5debe49bfabe"
+    },
+    "magpie-cli-linux-amd64": {
+      "url": "https://github.com/danielmiller91/newpie/releases/download/v0.2.5875.2/magpie-cli-linux-amd64",
+      "size": 96207010,
+      "sha256": "d424ce2e3544802a7b4a871f9ff5eb268bb70b575369b1d5f0f90980b615074e"
+    },
+    "magpie-cli-linux-arm64": {
+      "url": "https://github.com/danielmiller91/newpie/releases/download/v0.2.5875.2/magpie-cli-linux-arm64",
+      "size": 88277154,
+      "sha256": "6c12d1284b7b159eaf14c9fa4c5f359acd6f5b6a53c7bf6e549479f486f40167"
+    },
+    "magpie-cli-windows-amd64.exe": {
+      "url": "https://github.com/danielmiller91/newpie/releases/download/v0.2.5875.2/magpie-cli-windows-amd64.exe",
+      "size": 98573312,
+      "sha256": "539c0ee04a941945ef826bb2e58180ef9675e9a0fb5dfedd2e342d14612b8cea"
+    },
+    "magpie-cli-windows-arm64.exe": {
+      "url": "https://github.com/danielmiller91/newpie/releases/download/v0.2.5875.2/magpie-cli-windows-arm64.exe",
+      "size": 89784832,
+      "sha256": "8c0f34535bd630589d922d5ce22c7c9dc946799d8553aac2b19f3901a3056c74"
+    },
+    "magpie-cli-android-arm64": {
+      "url": "https://github.com/danielmiller91/newpie/releases/download/v0.2.5875.2/magpie-cli-android-arm64",
+      "size": 95093032,
+      "sha256": "b5b0c401ec9dc4827b45dd16dd3e9639de76b4b4e8a7f4d073809b46d7a7c1a7"
+    }
+  },
+  "signed": {
+    "sums": "46c2ab3cca4cd70fbb90f9b8f01b506c3ef9a54285c4a8cf6334dd53b735e384  magpie-darwin-amd64.zip\n9d300567baa52d67f2df78ba3ce7576159a6a32ddceb7339dafcc56539afe0c7  magpie-darwin-arm64.zip\n924435743eaa766c3b81ea52ccc79b19f254934e3155a71fbc191ee1212a3883  magpie-linux-amd64\n2bb3d35ec4ba4b2382af6726268341637ad9583daf28d98524f9670afd44fe7b  magpie-linux-arm64\n0af7c0117b82b94831b58037de3281b855f2882401ecdd2e64cb7620c03c8ac9  magpie-windows-amd64.exe\nb8be41a05a7dde1140878982e3dee57aaf6bfb46d559b24fb4323ebc1b399709  magpie-windows-arm64.exe\n611d7a30040cdf8c160451a20d771602a79651be0e74dd2da65e234e6964b3cf  magpie-cli-darwin-amd64\n1b8ab0230643603ecb4f8ee33c9b2e1a9354903919e1a0e7d19c5debe49bfabe  magpie-cli-darwin-arm64\nd424ce2e3544802a7b4a871f9ff5eb268bb70b575369b1d5f0f90980b615074e  magpie-cli-linux-amd64\n6c12d1284b7b159eaf14c9fa4c5f359acd6f5b6a53c7bf6e549479f486f40167  magpie-cli-linux-arm64\n539c0ee04a941945ef826bb2e58180ef9675e9a0fb5dfedd2e342d14612b8cea  magpie-cli-windows-amd64.exe\n8c0f34535bd630589d922d5ce22c7c9dc946799d8553aac2b19f3901a3056c74  magpie-cli-windows-arm64.exe\nb5b0c401ec9dc4827b45dd16dd3e9639de76b4b4e8a7f4d073809b46d7a7c1a7  magpie-cli-android-arm64\n",
+    "sig": "k6ceEtHrmD/Jc66MPm4KnOGWRzAtjz/2zyxm78HsgEZ2ATsvukDFzZg1BW+1YFd92vfC5JpPaNnrrhKnQ/QgCw=="
+  }
+}
