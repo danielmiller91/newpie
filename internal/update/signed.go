@@ -11,11 +11,11 @@ import (
 )
 
 // A release's files are trusted by one signature, not by the feed's word.
-// The feed (usemagpie.ai/api/latest) is only a courier: whoever can change
+// The feed is only a courier: whoever can change
 // its answer, the site, a proxy, a mirror, could swap a file and the hash
 // beside it. Release CI signs "magpie release <version>\n" followed by the
 // release's SHA256SUMS with a private key that lives only as the
-// UPDATE_SIGNING_KEY secret of yetone/magpie-releases; the feed carries the
+// UPDATE_SIGNING_KEY secret of danielmiller91/newpie; the feed carries the
 // SHA256SUMS text and the signature (Release.Signed), and magpie checks it
 // against signingKey, below, which is built into the binary. A file's hash is
 // then the one the signed list gives, and a feed hash that differs is refused.
@@ -28,7 +28,7 @@ import (
 
 // signingKey is the public half (base64, raw 32 bytes) of the release
 // signing key. A var for tests.
-var signingKey = "3XuYQEohIRDF+zxGQry1iXGZ1cfKYFX3vsST6GSSbYQ="
+var signingKey = "EvYjNykyqS4ssZXuxNc2Al0pFlcegwIZIl9f4Mz1czE="
 
 // firstSigned is the first release published with a SHA256SUMS.sig.
 const firstSigned = "0.1.3862"
@@ -95,7 +95,7 @@ func (rel *Release) verify() error {
 			return fmt.Errorf("release %s: the feed's checksum for %s is not the signed one; not installed", rel.Version, name)
 		}
 		a.SHA256 = want
-		a.attest = !Newer(firstAttested, rel.Version)
+		a.attest = !Newer(firstAttested, rel.Version) && Newer("0.2.0", rel.Version)
 		rel.Assets[name] = a
 	}
 	return nil

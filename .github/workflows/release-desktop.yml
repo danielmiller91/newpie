@@ -81,6 +81,8 @@ jobs:
             set -- "VERSION=${GITHUB_REF_NAME#v}"
           fi
           make "$@" app
+          codesign --force --deep --sign - magpie.app
+          codesign --verify --deep --strict magpie.app
       - name: Package disk image
         env:
           ARCH: ${{ matrix.arch }}
@@ -89,6 +91,7 @@ jobs:
           mv magpie.app dmg/
           ln -s /Applications dmg/Applications
           hdiutil create -volname magpie -srcfolder dmg -format UDZO "dist/magpie-darwin-$ARCH.dmg"
+          ditto -c -k --keepParent dmg/magpie.app "dist/magpie-darwin-$ARCH.zip"
       - uses: actions/upload-artifact@v7
         with:
           name: macos-${{ matrix.arch }}
@@ -113,10 +116,95 @@ jobs:
           ## Installation
 
           macOS: open the dmg and drag magpie.app onto the Applications shortcut in
-          the dmg. This build is not signed or notarized; if macOS says magpie.app
-          is damaged, run this in Terminal, then open the app from Applications:
+          the dmg. This build is ad-hoc signed and has no notarization; if macOS says magpie.app
+          is damaged, or that Apple could not verify it, or that it is from an unidentified
+          developer, run this in Terminal, then open the app from Applications:
 
               xattr -dr com.apple.quarantine /Applications/magpie.app
 
           Apple Silicon Macs use the arm64 dmg; Intel Macs use the amd64 dmg.
           NOTES
+
+  update-channel:
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/v0.2.')
+    runs-on: ubuntu-latest
+    concurrency: newpie-update-feed
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Validate fork release tag
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v0\.2\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "Invalid fork release tag: $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+      - name: Download update assets
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/update"
+          cd "$RUNNER_TEMP/update"
+          files=(magpie-darwin-{amd64,arm64}.zip magpie-linux-{amd64,arm64}
+                 magpie-windows-{amd64,arm64}.exe magpie-cli-{darwin,linux}-{amd64,arm64}
+                 magpie-cli-windows-{amd64,arm64}.exe magpie-cli-android-arm64)
+          patterns=()
+          for file in "${files[@]}"; do patterns+=(--pattern "$file"); done
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "${patterns[@]}"
+          sha256sum "${files[@]}" > SHA256SUMS
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" > release.json
+      - name: Sign checksums
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          : "${UPDATE_SIGNING_KEY:?Missing UPDATE_SIGNING_KEY}"
+          public=$(openssl pkey -pubout -outform DER <<< "$UPDATE_SIGNING_KEY" | tail -c 32 | base64 -w0)
+          if [[ "$public" != EvYjNykyqS4ssZXuxNc2Al0pFlcegwIZIl9f4Mz1czE= ]]; then
+            echo "UPDATE_SIGNING_KEY does not match the updater public key" >&2
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/update"
+          { printf 'magpie release %s\n' "${GITHUB_REF_NAME#v}"; cat SHA256SUMS; } > message
+          openssl pkeyutl -sign -rawin -inkey /dev/stdin -in message <<< "$UPDATE_SIGNING_KEY" | base64 -w0 > SHA256SUMS.sig
+      - name: Publish signed feed
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/update"
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS SHA256SUMS.sig --clobber --repo "$GITHUB_REPOSITORY"
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p update-feed
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "update"
+          release = json.loads((root / "release.json").read_text())
+          files = {a["name"]: a for a in release["assets"]}
+          version = os.environ["GITHUB_REF_NAME"].removeprefix("v")
+          sums = (root / "SHA256SUMS").read_text()
+          assets = {}
+          for line in sums.splitlines():
+              digest, name = line.split("  ", 1)
+              asset = files[name]
+              size = (root / name).stat().st_size
+              if size != asset["size"]:
+                  raise ValueError(f"release size mismatch for {name}")
+              assets[name] = dict(url=asset["browser_download_url"], size=size, sha256=digest)
+          feed = dict(version=version, notes=release["body"], url=release["html_url"], assets=assets,
+                      signed=dict(sums=sums, sig=(root / "SHA256SUMS.sig").read_text()))
+          path = Path("update-feed/latest.json")
+          if path.exists():
+              previous = json.loads(path.read_text())["version"]
+              if tuple(map(int, previous.split("."))) > tuple(map(int, version.split("."))):
+                  raise SystemExit(0)
+          path.write_text(json.dumps(feed, indent=2) + "\n")
+          PY
+          git add update-feed/latest.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish update feed for $GITHUB_REF_NAME"
+          git push origin HEAD:main
