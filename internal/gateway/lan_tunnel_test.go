@@ -219,8 +219,8 @@ func TestTunnelsReachTheRoutes(t *testing.T) {
 // have no request to ask about.
 func TestRemoteKeyedOnlyThroughKeyedFrom(t *testing.T) {
 	allowed := map[string]string{
-		"keyedFrom":         "the decision itself",
-		"awakeState":        "whether anyone may call at any time (with tunnelsOn)",
+		"keyedFrom":  "the decision itself",
+		"awakeState": "whether anyone may call at any time (with tunnelsOn)",
 	}
 	files, err := filepath.Glob("*.go")
 	if err != nil {
