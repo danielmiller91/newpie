@@ -107,7 +107,6 @@ var Vars = []string{
 	"AVIBE_HOME",
 	// context-mode's data folder (its projects/*/context.db), ~/.context-mode
 	// without it
-	"CONTEXT_MODE_DATA_DIR",
 	// Kun's data folder (its runtime.json and model-connections.v2.json),
 	// ~/.kun/data without it
 	"KUN_DATA_DIR",
