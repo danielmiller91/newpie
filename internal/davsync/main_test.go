@@ -13,7 +13,5 @@ func TestMain(m *testing.M) {
 	agentsSkipped = true
 	// and the plugins added by their path in locals_test.go
 	localsSkipped = true
-	// and the Artifacts pages in pages_test.go
-	pagesSkipped = true
 	testenv.Main(m)
 }

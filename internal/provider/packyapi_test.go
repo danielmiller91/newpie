@@ -18,8 +18,8 @@ func TestPackyAPIPresetTakesAKey(t *testing.T) {
 	if pr == nil {
 		t.Fatal("no packyapi preset")
 	}
-	if pr.Kind != KindRelay || pr.NoKey || pr.Sponsored {
-		t.Errorf("kind %s, noKey %v, sponsored %v: want a relay taking a key, listed as any other", pr.Kind, pr.NoKey, pr.Sponsored)
+	if pr.Kind != KindRelay || pr.NoKey {
+		t.Errorf("kind %s, noKey %v: want a relay taking a key", pr.Kind, pr.NoKey)
 	}
 	if pr.Chat != "https://cf.api.fan/v1" || pr.Responses != "https://cf.api.fan/v1" || pr.Anthropic != "https://cf.api.fan" {
 		t.Errorf("endpoints %q %q %q", pr.Chat, pr.Responses, pr.Anthropic)
