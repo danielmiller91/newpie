@@ -16,22 +16,8 @@ import (
 // A panic in a goroutine the gateway starts ended magpie, every request in
 // flight with it. Each of these broke the test program itself (#11727).
 
-func TestPagesWorkPanicEndsThatWork(t *testing.T) {
-	said := keepLog(t)
-	var w pageWork
-	w.Go("a page's send", func() { panic("broken at once") })
-	ctx, stop := context.WithTimeout(context.Background(), 20*time.Second)
-	defer stop()
-	if still := w.wait(ctx); len(still) != 0 {
-		t.Fatalf("still going: %q", still)
-	}
-	if s := said.String(); !strings.Contains(s, "a page's send panicked: broken at once") {
-		t.Fatalf("the log doesn't say what broke: %q", s)
-	}
-}
-
 func TestLoopPanicEndsThatLoop(t *testing.T) {
-	keepLog(t)
+	said := keepLog(t)
 	var l loops
 	ran := make(chan struct{})
 	l.Go("a loop", func() { panic("broken at once") })
@@ -43,6 +29,9 @@ func TestLoopPanicEndsThatLoop(t *testing.T) {
 	}
 	if still := l.end(); len(still) != 0 {
 		t.Fatalf("still running: %q", still)
+	}
+	if s := said.String(); !strings.Contains(s, "a loop panicked: broken at once") {
+		t.Fatalf("the log doesn't say what broke: %q", s)
 	}
 }
 

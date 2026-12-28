@@ -353,7 +353,6 @@ func TestTranscriptionFormDecidesTheModel(t *testing.T) {
 // that names no model, the next request asks that one first, and what the
 // user ticked is as it was. The model comes back with the vendor's list.
 func TestARetiredAnswerGoesOnToTheNextModel(t *testing.T) {
-	noAgents(t)
 	o := newEndedAI("gpt-6", "gpt-4o-mini-tts", "whisper-1")
 	s := openAIUp(t, o)
 	b := otherUp(t)

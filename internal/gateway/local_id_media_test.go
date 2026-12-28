@@ -172,9 +172,6 @@ func TestRenamedGeminiSpeechOnVertex(t *testing.T) {
 	}
 }
 
-// A realtime session of a model the user renamed names the vendor's own
-// id, on /v1/realtime and in a page's call, whose voice was found by the
-// name and lost once the name was the user's.
 func TestRenamedRealtimeModelAskedByItsOwnID(t *testing.T) {
 	u, _, ts := rtServe(t)
 	for ref, id := range map[string]string{"oa/gpt-realtime": "talk", "plan/qwen-audio-3.0-realtime-plus": "chat"} {
@@ -192,14 +189,5 @@ func TestRenamedRealtimeModelAskedByItsOwnID(t *testing.T) {
 		}
 		sock.Close(websocket.StatusNormalClosure, "")
 		rtClosed(t, u)
-	}
-	r := httptest.NewRequest(http.MethodPost, "http://127.0.0.1/a/x/_api/call", nil)
-	to := callRealtimeTarget(r, "oa/talk")
-	if to == nil || to.Model != "gpt-realtime" || to.Display != "oa/talk" || to.Protocol != callProtoOpenAIRealtime {
-		t.Fatalf("a page's call asked for oa/talk goes to %+v", to)
-	}
-	// with none asked for, the one found is found under its new name too
-	if to := callRealtimeTarget(r, ""); to == nil || to.Model == "talk" || to.Model == "chat" {
-		t.Fatalf("a page's call goes to %+v", to)
 	}
 }

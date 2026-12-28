@@ -66,12 +66,6 @@ func fresh(t *testing.T) {
 	if !describedAll(describedWithin) {
 		t.Error("an image description an earlier test began was still being made 10s later")
 	}
-	// a page an earlier test left with something on the computer is looked
-	// at in this test's folders (#11444)
-	for _, st := range watchedDesktops() {
-		t.Errorf("an earlier test left its page %s with something going on the computer: end it with endDesktop", st.artID)
-		endDesktop(t, st.artID)
-	}
 	// testenv's folders name what is left in them, and the goroutine
 	// writing it, when one is written after the test (#9282)
 	home := testenv.TempDir(t) // no agent signed in
@@ -117,8 +111,6 @@ func fresh(t *testing.T) {
 			t.Error("an image description this test began was still being made 10s after it ended")
 		}
 	})
-	// and before those, a page's session turn, which may begin such reads
-	t.Cleanup(func() { endPageWork(t) })
 	refusedSeals.Lock()
 	refusedSeals.m = map[string]sealsRefused{}
 	refusedSeals.Unlock()

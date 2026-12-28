@@ -20,9 +20,6 @@ func presetsAnswer() providersJSON {
 		s.Presets = append(s.Presets, presetJSON{
 			PresetDef: provider.PresetDef{ID: fmt.Sprintf("preset-%d", i), Name: fmt.Sprintf("Preset <%d> & co", i), Icon: "icon", Kind: "relay", Chat: "https://api.example.com/v1", Website: "https://example.com"},
 			Added:     i%7 == 0,
-			Notes:     map[string]string{"en": "a tagline", "zh": "一句话"},
-			Langs:     []string{"en", "zh"},
-			New:       i%5 == 0,
 		})
 	}
 	s.Movable = []string{"x"}
