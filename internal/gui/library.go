@@ -1581,3 +1581,19 @@ func oneOrMore(name string, names []string) []string {
 	}
 	return []string{name}
 }
+
+func unseenInstall(res *library.Result, err error) (*library.Result, error) {
+	var unseen *library.UnseenError
+	if errors.As(err, &unseen) {
+		return &library.Result{Changed: []string{}, Problems: []library.Problem{}, Warned: unseen.Held}, nil
+	}
+	return res, err
+}
+
+func heldPlugin(res *library.Result, err error) (*library.Result, error) {
+	var warned *library.WarnedError
+	if errors.As(err, &warned) {
+		return &library.Result{Changed: []string{}, Problems: []library.Problem{}, Warned: []library.HeldUpdate{warned.HeldUpdate}}, nil
+	}
+	return res, err
+}

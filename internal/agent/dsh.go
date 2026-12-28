@@ -312,7 +312,7 @@ func dshOn(at place, dir, list string, fresh, lead func() string) *Agent {
 		}},
 	}
 	// which API magpie's models are asked on (dshProtocolField)
-	a.Fields = append(a.Fields, dshProtocolField(at, dir, gw, modern, a.Sync))
+	a.Fields = append(a.Fields, dshProtocolField(at, dir, at.gw, modern, a.Sync))
 	if genBase(list) == "dsh" {
 		a.Fields = append(a.Fields, dshCompactField(func() bool { return !at.cold && joined() }, list))
 	}
@@ -1264,6 +1264,17 @@ func dshGetLegacy(path string) string {
 	}
 	return model
 }
+
+var (
+	noticeDshHome       = newNotice("DeepSeek Harness's home patch layer ({file}) sets llm-pi-ai over every profile without magpie's route, so sessions list none of magpie's models; Reconnect writes it there too.")
+	noticeDshProfile    = newNotice("DeepSeek Harness's {profile} profile ({file}) has none of magpie's models, so sessions there list DeepSeek's own alone.")
+	noticeDshUnlisted   = newNotice("DeepSeek Harness starts on {model}, which magpie's route in {file} doesn't list: a session there fails with no such configured model until that route is written again (Reconnect, or pick one of magpie's models in dsh).")
+	noticeDshUngiven    = newNotice("DeepSeek Harness starts on {model}, which magpie no longer gives dsh: a session there fails with no such configured model until another of magpie's is picked in dsh.")
+	noticeDshOwnKey     = newNotice("DeepSeek Harness's own key store ({file}) holds another {key}, which it uses over magpie's; remove it there (dsh's Models page, Magpie's key) to go through magpie.")
+	noticeDshRefusedKey = newNotice("DeepSeek Harness's own key store ({file}) holds another {key}, which it uses over magpie's and this magpie refuses; Reconnect puts magpie's key there (disconnecting puts this one back).")
+	noticeDshNoKey      = newNotice("DeepSeek Harness's own key store ({file}) doesn't hold {key}: the desktop app reads the key from there, not from .env, and its sessions fail with no credential for provider route {route} until it is written (Reconnect).")
+	noticeDshStripped   = newNotice("DeepSeek Harness starts on one of magpie's models, but magpie's route is out of {file} and the profiles' and there is no model list to write it back from; pick a model of magpie's again once it has one.")
+)
 
 // dshCheck says what keeps a dsh on one of magpie's models from reaching
 // the gateway: magpie's route (its llm-deepseek entry before 0.1.5) pointed
