@@ -16,15 +16,8 @@ var uncontained = map[string]struct {
 	n   int
 	why string
 }{
+
 	"affinity.go noteSticks":                      {1, "writes magpie's own file"},
-	"artifacts_browser.go Recv":                   {1, "sets a deadline"},
-	"artifacts_browser.go Send":                   {1, "sets a deadline"},
-	"artifacts_browser.go ended":                  {1, "waits for a program"},
-	"artifacts_desktop_ask.go desktopAskOp":       {1, "forgets a question not answered"},
-	"artifacts_desktop_ask.go holdDesktopWindows": {1, "holds the windows of a page"},
-	"artifacts_desktop_kept.go look":              {1, "looks whether a page is gone"},
-	"artifacts_desktop_proc.go exec":              {1, "ends a program"},
-	"artifacts_repl_mcp.go release":               {1, "ends an idle page"},
 	"body_room.go letIn":                          {1, "gives back a count"},
 	"browser.go call":                             {1, "closes a socket"},
 	"claude_ended.go keepEnded":                   {1, "forgets a run"},
@@ -63,6 +56,7 @@ var uncontained = map[string]struct {
 	"tls.go newTLSListener":                       {1, "accepts connections; sniff reads them"},
 	"unrouted.go watchUnrouted":                   {1, "via holds each"},
 	"wsl.go serveWSL":                             {1, "net/http's own server"},
+
 }
 
 // A panic in a goroutine of the gateway's own ends the whole program, and

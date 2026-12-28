@@ -16,7 +16,6 @@ import (
 var gatewayTemps = []string{
 	"magpie-archive-*", "magpie-conversation-*", "magpie-whole-*", "magpie-hook-*",
 	"magpie-prevresp-*", "magpie-remoteturn-*",
-	"magpie-send-*.txt", "magpie-send-agy-*.json",
 }
 
 func init() { WhileServing = append(WhileServing, keepTempsSwept) }

@@ -44,7 +44,7 @@ func TestLeftBodiesAreSwept(t *testing.T) {
 		kept = append(kept, left(p)) // a request still going
 	}
 	for _, name := range []string{
-		"magpie-archive-", "magpie-archive-1x", "magpie-archive-12.json", "magpie-send-12", "magpie-send-agy-12.txt",
+		"magpie-archive-", "magpie-archive-1x", "magpie-archive-12.json",
 		"magpie-other-12", "my-magpie-archive-12",
 	} {
 		path := filepath.Join(dir, name)
