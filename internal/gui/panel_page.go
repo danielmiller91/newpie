@@ -28,7 +28,6 @@ var windowScripts = []string{
 	"pluginpages.js",
 	"context.js",
 	"plugins/redact/page.js",
-	"plugins/redact/demo.js",
 	"plugins/skydive/page.js",
 	"plugins/routing/settings.js",
 	"plugins/routing/sharecard.js",

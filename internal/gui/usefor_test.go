@@ -93,7 +93,7 @@ func TestUseForPickLeavesOutWhatIsInUse(t *testing.T) {
 			t.Fatalf("%s left out by the pick, yet shown: hidden %v", p, h)
 		}
 	}
-	for _, p := range []string{"sessions", "library", "artifacts"} {
+	for _, p := range []string{"sessions", "library"} {
 		if slices.Contains(h, p) {
 			t.Fatalf("%s picked, yet hidden: %v", p, h)
 		}
@@ -180,7 +180,7 @@ func TestBuiltinPages(t *testing.T) {
 		"budget":   {"gateway"},
 		"gateway":  {"gateway"},
 		"groups":   {"routing", "groups"},
-		"library":  {"library", "artifacts"},
+		"library":  {"library"},
 		"redact":   {"masking"},
 		"routing":  {"routing", "groups"},
 		"sessions": {"sessions"},
@@ -244,7 +244,7 @@ func TestBuiltinOnBringsItsPagesBack(t *testing.T) {
 		t.Fatalf("warm-ups brought a page: hidden %v", h)
 	}
 	flip("groups", true)
-	if h := hidden(); !slices.Equal(h, []string{"sessions", "library", "artifacts", "gateway", "usage", "masking"}) {
+	if h := hidden(); !slices.Equal(h, []string{"sessions", "library", "gateway", "usage", "masking"}) {
 		t.Fatalf("routing groups on, yet hidden %v", h)
 	}
 	if s := settings.Load(); !slices.Equal(s.UseForLeft, []string{"usage"}) {

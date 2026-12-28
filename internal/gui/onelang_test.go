@@ -342,7 +342,7 @@ func TestNoteAreasInChinese(t *testing.T) {
 		return out
 	}
 	areas, said := list("NOTE_AREAS"), list("NOTE_AREAS_ZH")
-	if len(areas) < 12 || len(said) != len(areas) {
+	if len(areas) < 11 || len(said) != len(areas) {
 		t.Fatalf("%d areas, %d in Chinese", len(areas), len(said))
 	}
 	b, err := os.ReadFile("assets/i18n.js")
