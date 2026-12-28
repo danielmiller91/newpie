@@ -102,7 +102,6 @@ var zhWords = sync.OnceValue(func() map[string]string {
 		"calls %s, not in the library yet · magpie library skill add-calls %s": "会调用 %s，资源库里还没有 · magpie library skill add-calls %s",
 		"calls %s, not given to %s":                                            "会调用 %s，%s 还没有启用",
 		"calls %s":                                                             "会调用 %s",
-		"not installed":                                                        "未安装",
 		"writing the library into the agents…":                                 "正在把资源库写入各 Agent…",
 		"synced":                                                               "已同步",
 		"i brings %s into the library, for magpie to give it to other agents too": "i 把 %s 导入资源库，magpie 也能把它给其他 Agent",

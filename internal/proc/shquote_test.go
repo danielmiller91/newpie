@@ -80,7 +80,6 @@ func TestShellIsQuotedInOnePlace(t *testing.T) {
 		"internal/library/plugin_env.go",       // a hook's line, read back as it was written
 		"internal/library/plugin_hook_args.go", // a hook's own args, read back the same way
 		"internal/library/mcp_wsl.go",          // run by /bin/sh -c
-		"internal/library/rtk_wsl.go",          // the same
 		"internal/update/launcher.go",          // a #!/bin/sh script
 		"internal/desktopiso/desktopiso.go",    // a #!/bin/sh script
 		"internal/update/admin.go",             // scripts run by sh
