@@ -244,7 +244,7 @@ func TestHeldKeysRefusalHasNoGoneName(t *testing.T) {
 // so each of them says what is beneath it. One that is a whole reply of
 // its own, read by magpie and not sent as it is, is named here.
 func TestReplyWritersSayWhatIsBeneath(t *testing.T) {
-	apart := []string{"ownAnswer", "sseTap", "recorder", "gathered", "replyRecorder", "listAnswer", "socketTurnWriter",
+	apart := []string{"sseTap", "recorder", "gathered", "replyRecorder", "listAnswer", "socketTurnWriter",
 		"conversationWriter", // its captureResponseWriter says
 	}
 	writes, says := map[string]string{}, map[string]bool{}
