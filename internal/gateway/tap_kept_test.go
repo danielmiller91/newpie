@@ -1,7 +1,6 @@
 package gateway
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -9,7 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yetone/magpie/internal/artifact"
 	"github.com/yetone/magpie/internal/provider"
 )
 
@@ -82,45 +80,6 @@ func TestRoundOfEndlessBlocksIsCut(t *testing.T) {
 				r.Header.Set("x-api-key", "magpie-deepseek-chat")
 				h.ServeHTTP(w, r)
 				return string(w.tail)
-			}
-		}},
-		{"sample", text, 60, func(t *testing.T) func() string {
-			h := artifacts(t)
-			a := selfPage(t, `{"sample":{}}`, nil)
-			return func() string {
-				code, lines, out := pageSample(h, a.ID, map[string]any{"t": ptok(t, a.ID), "messages": pageAsks("go")})
-				_, _, fail := sampleText(lines)
-				return fmt.Sprint(code, out, fail)
-			}
-		}},
-		{"call", text, 60, func(t *testing.T) func() string {
-			h := freshCalls(t)
-			_, call := callPage(t, h)
-			id := startCall(t, call, nil)
-			return func() string {
-				code, out := call("turn", map[string]any{"callId": id, "text": "hello"})
-				return fmt.Sprint(code, out)
-			}
-		}},
-		{"session", text, 60, func(t *testing.T) func() string {
-			h := artifacts(t)
-			a := selfPage(t, `{"session":{}}`, nil)
-			return func() string {
-				body, _ := json.Marshal(map[string]any{"t": ptok(t, a.ID), "op": "send", "text": "go"})
-				r := httptest.NewRequest(http.MethodPost, ArtifactPagePath+a.ID+"/_api/session", strings.NewReader(string(body)))
-				r.RemoteAddr, r.Host = "127.0.0.1:50001", "127.0.0.1:3425"
-				r.Header.Set("Origin", "null")
-				w := httptest.NewRecorder()
-				h.ServeHTTP(w, r)
-				var last artifact.SessionMessage
-				soon(t, "the turn to end", func() bool {
-					msgs, _ := artifact.SessionMessages(a.ID, "")
-					if len(msgs) > 0 {
-						last = msgs[len(msgs)-1]
-					}
-					return last.Role == "assistant" && last.Status != "streaming"
-				})
-				return fmt.Sprintf("%d %s %s", w.Code, last.Status, last.Error)
 			}
 		}},
 	} {

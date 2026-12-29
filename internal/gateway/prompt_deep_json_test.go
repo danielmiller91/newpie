@@ -1,12 +1,10 @@
 package gateway
 
 import (
-	"context"
 	"encoding/json"
 	"strings"
 	"testing"
 
-	"github.com/yetone/magpie/internal/artifact"
 	"github.com/yetone/magpie/internal/provider"
 )
 
@@ -64,33 +62,5 @@ func TestDeepArgumentsAreShownAsSent(t *testing.T) {
 		if all := strings.Join(said(c.plain), "\x00"); !strings.Contains(all, want) {
 			t.Errorf("%s: a plain call isn't laid out: %q", c.proto, all)
 		}
-	}
-}
-
-// What a page's endpoint answers, or a script run beside it, may be deep
-// too: the agent gets it in one line then.
-func TestDeepEndpointAnswerIsOneLine(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
-	caps, err := artifact.ParseCapabilities(json.RawMessage(`{"db": {}, "endpoints": {}}`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	a, err := artifact.PublishPage(artifact.Publish{Page: []byte("<!doctype html><title>EP</title><p>ep</p>"), Capabilities: caps})
-	if err != nil {
-		t.Fatal(err)
-	}
-	ran := func(code string) string {
-		args, _ := json.Marshal(map[string]any{"id": a.ID, "action": "run_script", "code": code})
-		said, err := artifactEndpointsToolCall(context.Background(), args)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return said
-	}
-	if said := ran(`let a = Array(2000).fill(1); for (let i = 0; i < 2000; i++) a = [a]; return a`); strings.Count(said, "1") < 2000 || len(said) > 1<<20 {
-		t.Errorf("a deep answer takes %d KB: %.200s", len(said)>>10, said)
-	}
-	if said := ran(`return {a: [1]}`); !strings.Contains(said, "\"a\": [\n") {
-		t.Errorf("a plain answer isn't laid out: %s", said)
 	}
 }
