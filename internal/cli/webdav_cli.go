@@ -1255,9 +1255,6 @@ func syncShow(k syncKind) error {
 		}
 		fmt.Println(muted.Render("  The server keeps " + kept + " of this computer's usage (magpie " + cmd + " usage-days 90|365|all changes it)"))
 	}
-	if v.Pages && v.PageMB != davsync.PageMBChoices[0] {
-		fmt.Println(muted.Render(fmt.Sprintf("  Versions of Artifacts pages of up to %d MB sync (magpie %s page-size 32|128|512|1024 changes it)", v.PageMB, cmd)))
-	}
 	every := fmtSyncAutoEvery(v.Auto)
 	switch {
 	case v.Auto == 0:
