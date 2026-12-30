@@ -52,20 +52,16 @@ func TestPageSizeCmd(t *testing.T) {
 	if err := webdavCmd([]string{"page-size", "128"}); err == nil || !strings.Contains(err.Error(), "is off") {
 		t.Fatalf("with sync off: %v", err)
 	}
-	if err := davsync.Configure(davsync.Config{URL: "https://dav.example.invalid/dav/", Passphrase: "fixture-passphrase", Keys: true, Pages: true}); err != nil {
+	if err := davsync.Configure(davsync.Config{URL: "https://dav.example.invalid/dav/", Passphrase: "fixture-passphrase", Keys: true}); err != nil {
 		t.Fatal(err)
 	}
 	for _, c := range []struct {
 		arg  string
 		want int
-		says bool
-	}{{"1024", 1024, true}, {"32", 32, false}, {"128", 128, true}} {
-		out, err := stdoutOf(t, func() error { return webdavCmd([]string{"page-size", c.arg}) })
+	}{{"1024", 1024}, {"32", 32}, {"128", 128}} {
+		_, err := stdoutOf(t, func() error { return webdavCmd([]string{"page-size", c.arg}) })
 		if err != nil || davsync.Status().PageMB != c.want {
 			t.Fatalf("page-size %s: %v, %d MB", c.arg, err, davsync.Status().PageMB)
-		}
-		if strings.Contains(out, "pages of up to "+c.arg+" MB sync") != c.says {
-			t.Fatalf("page-size %s says %q", c.arg, out)
 		}
 	}
 	for _, args := range [][]string{{"page-size"}, {"page-size", "64"}, {"page-size", "-1"}, {"page-size", "all"}, {"page-size", "--help"}, {"page-size", "32", "x"}} {

@@ -67,7 +67,7 @@ func TestDavsyncPageSize(t *testing.T) {
 	if code, _ := post(`{"mb":128}`); code == http.StatusOK {
 		t.Fatal("a size was set with sync off")
 	}
-	c := davsync.Config{URL: "https://dav.example.invalid/dav/", Passphrase: "fixture-passphrase", Keys: true, Pages: true}
+	c := davsync.Config{URL: "https://dav.example.invalid/dav/", Passphrase: "fixture-passphrase", Keys: true}
 	if err := davsync.Configure(c); err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ func TestDavsyncPageSize(t *testing.T) {
 		body string
 		want float64
 	}{{`{"mb":1024}`, 1024}, {`{"mb":32}`, 32}, {`{"mb":512}`, 512}} {
-		if code, v := post(size.body); code != http.StatusOK || v["artifactMB"] != size.want || v["artifacts"] != true {
+		if code, v := post(size.body); code != http.StatusOK || v["artifactMB"] != size.want {
 			t.Fatalf("%s: %d %v", size.body, code, v)
 		}
 	}

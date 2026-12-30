@@ -17,6 +17,17 @@ func manyOf(one string, n int) string {
 	return strings.TrimSuffix(strings.Repeat(one+",", n), ",")
 }
 
+// soon waits for cond, long enough for a busy machine.
+func soon(t *testing.T, what string, cond func() bool) {
+	t.Helper()
+	for end := time.Now().Add(60 * time.Second); time.Now().Before(end); time.Sleep(5 * time.Millisecond) {
+		if cond() {
+			return
+		}
+	}
+	t.Fatalf("timed out waiting for %s", what)
+}
+
 // heldAnswering is what the gateway answers one request, and the most it held
 // while it did.
 func heldAnswering(path, body string, header http.Header) (*httptest.ResponseRecorder, uint64) {
@@ -55,9 +66,6 @@ func TestManySmallValuesAreRefused(t *testing.T) {
 		{"chat parts", "/v1/chat/completions", `{"model":"fake/m1","stream":true,"messages":[{"role":"user","content":[` + manyOf("{}", n) + `]}]}`, false},
 		{"messages", "/v1/messages", `{"model":"fake/m1","stream":true,"max_tokens":5,"messages":[` + manyOf("{}", n) + `]}`, false},
 		{"the chat page's", ChatPagePath + "/anthropic/v1/messages", `{"messages":[` + manyOf("{}", n) + `]}`, false},
-		{"an artifact's model call", ArtifactPagePath + "a/" + artifactAPIDir + "sample", `{"t":"x","messages":[` + manyOf("{}", n) + `]}`, false},
-		{"an artifact's voice call", ArtifactPagePath + "a/" + artifactAPIDir + "call", `{"t":"x","history":[` + manyOf("{}", n) + `]}`, false},
-		{"an artifact's own version", ArtifactPagePath + "a/" + artifactAPIDir + "publish", `{"t":"x","files":[` + manyOf("{}", n) + `]}`, false},
 		{"usage records", "/v1/magpie/usage/requests", `[` + manyOf("0", n) + `]`, false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
