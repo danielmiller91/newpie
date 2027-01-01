@@ -15,7 +15,7 @@ import (
 // large for this one to import.
 const env = "MAGPIE_MCP_FULL"
 
-var names = [...]string{"browser", "search", "vision", "memory", "sessions", "settings", "mailbox", "artifacts"}
+var names = [...]string{"browser", "search", "vision", "memory", "sessions", "settings", "mailbox"}
 
 func init() {
 	if !passesOn(os.Args) {

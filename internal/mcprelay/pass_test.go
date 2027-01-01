@@ -57,8 +57,6 @@ func TestLongMessages(t *testing.T) {
 		{"memory", 17 << 20, false},
 		{"vision", 31 << 20, true},
 		{"vision", 33 << 20, false},
-		{"artifacts", 95 << 20, true},
-		{"artifacts", 97 << 20, false},
 	} {
 		sent := 0
 		w := With{

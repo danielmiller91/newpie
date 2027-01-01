@@ -27,7 +27,6 @@
 package browsermcp
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"net/url"

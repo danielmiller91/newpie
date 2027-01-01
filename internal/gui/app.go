@@ -155,7 +155,6 @@ type host struct {
 	panelHeld      bool
 	// what the remote window shows, to make it again; on the main thread
 	remoteLink, remoteTitle string
-	artifactWins            *artifactWindows
 	// mainOpens counts openMain's calls, so a panel made by a click shows
 	// once its page has come only if the window wasn't opened meanwhile
 	// (togglePanelNow); on the main thread

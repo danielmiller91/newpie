@@ -237,7 +237,7 @@ curl -fsSL -H "Authorization: Bearer $MAGPIE_KEY" http://192.168.1.20:3425/v1/ma
       <tr><td><code>/config/data</code>, <code>/config/state</code></td><td>the rest of what magpie keeps</td></tr>
     </table></div>
     <p>A volume made by an older image keeps working: magpie adds the folders it lacks when it starts. Only sign-ins made with that older image, which lived outside the volume, have to be made again.</p>
-    <p id="block-storage"><b>Block storage, not NFS.</b> Keep <code>/config</code> on a local disk or block storage (a cloud disk; in Kubernetes a ReadWriteOnce volume), never on NFS, SMB or another network filesystem: magpie keeps SQLite databases there (Artifacts’ <code>data.db</code> under <code>/config/magpie/artifacts</code>, the Sessions search index <code>/config/cache/magpie/said-v3.db</code>), and a network filesystem’s locks can’t keep them whole, so they can be corrupted. On one, magpie says so when it starts, in its log and on the page.</p>
+    <p id="block-storage"><b>Block storage, not NFS.</b> Keep <code>/config</code> on a local disk or block storage (a cloud disk; in Kubernetes a ReadWriteOnce volume), never on NFS, SMB or another network filesystem: magpie keeps SQLite databases there the Sessions search index <code>/config/cache/magpie/said-v3.db</code>, and a network filesystem’s locks can’t keep them whole, so they can be corrupted. On one, magpie says so when it starts, in its log and on the page.</p>
 
     <h2 id="env"><a class="anchor" href="#env">Environment</a></h2>
     <div class="table-wrap"><table>

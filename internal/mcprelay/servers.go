@@ -16,14 +16,13 @@ import (
 // their relays send. internal/gateway names each of them again beside the
 // server it is of, from here.
 const (
-	BrowserPath   = "/mcp/magpie/browser"
-	SearchPath    = "/mcp/magpie/web-search"
-	VisionPath    = "/mcp/magpie/vision"
-	MemoryPath    = "/mcp/magpie/memory"
-	SessionsPath  = "/mcp/magpie/sessions"
-	SettingsPath  = "/mcp/magpie/settings"
-	MailboxPath   = "/mcp/magpie/mailbox"
-	ArtifactsPath = "/mcp/magpie/artifacts"
+	BrowserPath  = "/mcp/magpie/browser"
+	SearchPath   = "/mcp/magpie/web-search"
+	VisionPath   = "/mcp/magpie/vision"
+	MemoryPath   = "/mcp/magpie/memory"
+	SessionsPath = "/mcp/magpie/sessions"
+	SettingsPath = "/mcp/magpie/settings"
+	MailboxPath  = "/mcp/magpie/mailbox"
 
 	BrowserSessionHeader = "X-Magpie-Browser-Session"
 	CwdHeader            = "X-Magpie-Cwd"
@@ -52,7 +51,7 @@ func (w With) bridge(out io.Writer, path, title string, timeout time.Duration) *
 }
 
 // Names are the servers Serve knows, as `magpie mcp <name>` takes them.
-var Names = []string{"browser", "search", "vision", "memory", "sessions", "settings", "mailbox", "artifacts"}
+var Names = []string{"browser", "search", "vision", "memory", "sessions", "settings", "mailbox"}
 
 // Serve is `magpie mcp <name>` without arguments, started in wd: it
 // passes in's messages on until in ends. ok is false for a name it isn't.
@@ -72,8 +71,6 @@ func Serve(name string, in io.Reader, out io.Writer, wd string, w With) (ok bool
 		return true, Settings(in, out, w)
 	case "mailbox":
 		return true, Mailbox(in, out, w, wd)
-	case "artifacts":
-		return true, Artifacts(in, out, w, wd, nil)
 	}
 	return false, nil
 }
@@ -146,19 +143,6 @@ func Settings(in io.Reader, out io.Writer, w With) error {
 func Mailbox(in io.Reader, out io.Writer, w With, wd string) error {
 	b := withFolder(w.bridge(out, MailboxPath, "Magpie Mailbox", 10*time.Minute), wd)
 	b.Stream = true
-	return Relay(in, b)
-}
-
-// Artifacts passes each line to the gateway's artifacts server, with wd
-// and the client's name. fix, when set, makes each message what the
-// gateway is sent.
-func Artifacts(in io.Reader, out io.Writer, w With, wd string, fix func([]byte) []byte) error {
-	b := withFolder(w.bridge(out, ArtifactsPath, "Magpie Artifacts", 3*time.Minute), wd)
-	b.Most = 96 << 20
-	if fix != nil {
-		rememberClient := b.Fix
-		b.Fix = func(m []byte) []byte { return fix(rememberClient(m)) }
-	}
 	return Relay(in, b)
 }
 

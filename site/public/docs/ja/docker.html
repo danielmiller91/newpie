@@ -237,7 +237,7 @@ curl -fsSL -H "Authorization: Bearer $MAGPIE_KEY" http://192.168.1.20:3425/v1/ma
       <tr><td><code>/config/data</code>、<code>/config/state</code></td><td>magpie が保存するその他のもの</td></tr>
     </table></div>
     <p>古いイメージで作ったボリュームもそのまま使えます。magpie は起動時に足りないフォルダを作ります。古いイメージで行ったサインイン（ボリュームの外に保存されていたもの）だけはやり直しが必要です。</p>
-    <p id="block-storage"><b>NFS ではなくブロックストレージに。</b><code>/config</code> はローカルディスクかブロックストレージ（クラウドディスク、Kubernetes なら ReadWriteOnce ボリューム）に置き、NFS や SMB などのネットワークファイルシステムには置かないでください。magpie はそこに SQLite データベース（<code>/config/magpie/artifacts</code> 以下の Artifacts の <code>data.db</code>、セッション検索のインデックス <code>/config/cache/magpie/said-v3.db</code>）を保存しますが、ネットワークファイルシステムのロックではそれを守れず、破損することがあります。そうしたファイルシステム上にあると、magpie は起動時にログとページでそう伝えます。</p>
+    <p id="block-storage"><b>NFS ではなくブロックストレージに。</b><code>/config</code> はローカルディスクかブロックストレージ（クラウドディスク、Kubernetes なら ReadWriteOnce ボリューム）に置き、NFS や SMB などのネットワークファイルシステムには置かないでください。magpie はそこに SQLite データベース（セッション検索のインデックス <code>/config/cache/magpie/said-v3.db</code>）を保存しますが、ネットワークファイルシステムのロックではそれを守れず、破損することがあります。そうしたファイルシステム上にあると、magpie は起動時にログとページでそう伝えます。</p>
 
     <h2 id="env"><a class="anchor" href="#env">環境変数</a></h2>
     <div class="table-wrap"><table>

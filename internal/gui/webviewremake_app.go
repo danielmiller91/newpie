@@ -25,7 +25,7 @@ type browserWait struct {
 
 // holds says whether w is one of magpie's windows still; on the main thread.
 func (h *host) holds(w *application.WebviewWindow) bool {
-	return w != nil && (w == h.main || w == h.panel || w == h.remote || h.artifactWins.has(w))
+	return w != nil && (w == h.main || w == h.panel || w == h.remote)
 }
 
 // browserEnded has the windows let go and made again. Each window tells of
@@ -97,7 +97,6 @@ func (h *host) letGo(w *application.WebviewWindow) {
 // Not on the main thread (winMu).
 func (h *host) remakeWindows(b *browserWait, wait time.Duration) {
 	var gone []*application.WebviewWindow
-	var artifacts []func()
 	h.winMu.Lock()
 	application.InvokeSync(func() {
 		if w := h.main; w != nil {
@@ -116,8 +115,6 @@ func (h *host) remakeWindows(b *browserWait, wait time.Duration) {
 			h.remote = nil
 			gone = append(gone, w)
 		}
-		closed, again := h.artifactWins.letGo()
-		gone, artifacts = append(gone, closed...), again
 	})
 	h.winMu.Unlock()
 	for _, w := range gone {
@@ -146,9 +143,6 @@ func (h *host) remakeWindows(b *browserWait, wait time.Duration) {
 		if h.remoteHeld.making {
 			link, title := h.remoteHeld.finish()
 			h.openRemote(link, title, asked)
-		}
-		for _, open := range artifacts {
-			open()
 		}
 		if panel {
 			h.togglePanelNow()
