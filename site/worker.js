@@ -20,6 +20,9 @@
 //                          Both take ?lang=zh for the notes in Chinese, where a
 //                          release has them (below its <!-- lang:zh --> marker);
 //                          any other lang, or none, is the English alone.
+//   /api/scores            how capable each model is, for magpie's Dynamic
+//                          groups (scores.mjs): made from Arena's boards once
+//                          a day; 503 until the first one is
 //   /api/icon?url=<https URL>
 //                          a picture a plugin, market or import link names,
 //                          fetched here so its host sees Cloudflare, not the
@@ -160,6 +163,11 @@ export default {
       // who asks decides which release it is, so nothing between keeps one
       // for the other
       return json({ ...(await fromR2(ctx, env, got.rel)), notes: inLang(got.rel.notes, lang) }, 200, { ...cacheFor(got), Vary: "User-Agent" });
+    }
+    if (url.pathname === "/api/scores") {
+      const got = await scoreTable(env);
+      if (!got) return json({ error: "no model scores yet" }, 503, NO_STORE);
+      return json(got, 200, { "Cache-Control": "public, max-age=3600" });
     }
     if (url.pathname === "/api/notes") {
       const got = await releases(ctx, env);
