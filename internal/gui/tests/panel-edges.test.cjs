@@ -27,7 +27,6 @@ const share = { id: "relay", name: "Relay", icon: "generic", calls: 42, errors: 
 const usage = { period: "today", rows: [], offset: 0, total: 1, calls: 42, errors: 0, input: 1e6, output: 234000, cache_read: 0, cache_write: 0, reasoning: 0, cost: 1.2, unpriced: 0, bucket: "hour",
   series: Array.from({ length: 24 }, (_, i) => ({ label: String(i), time: iso(now - (23 - i) * H), calls: 2, errors: 0, input: 4e4, output: 9000, cache_write: 0, cache_read: 0, cost: 0.05, by: { provider: { relay: { calls: 2, tokens: 49000, cost: 0.05 } }, agent: {}, model: { "gpt-6-sol": { calls: 2, tokens: 49000, cost: 0.05 } } } })),
   by: { provider: [share], agent: [], model: [{ ...share, id: "gpt-6-sol", name: "gpt-6-sol" }] } };
-const artifacts = [1, 2, 3].map((i) => ({ id: "art" + i, title: "Page " + i, url: `http://127.0.0.1:3425/a/art${i}/`, updated: iso(now - i * H), versions: [{ n: 1, url: `http://127.0.0.1:3425/a/art${i}@1/` }] }));
 const saved = { period: "30d", cost: 12.5, alone: 63.8, calls: 40, groups: [], days: [] };
 
 // the panel's window takes the height it asks for, as the tray's does
@@ -59,7 +58,6 @@ async function open(t, browser, lang, theme) {
     if (url.pathname === "/api/providers") return json({ providers: [], presets: [], excluded: [], gateway: { running: true, window: true } });
     if (url.pathname === "/api/usage/quotas") return json(quotas);
     if (url.pathname === "/api/usage" || url.pathname === "/api/usage/requests") return json(usage);
-    if (url.pathname === "/api/artifacts") return json({ artifacts });
     if (url.pathname === "/api/plugins") return json({ plugins: [] });
     if (url.pathname.startsWith("/api/")) return json({});
     const file = path.join(assets, url.pathname === "/" ? "index.html" : url.pathname);
@@ -74,7 +72,7 @@ async function open(t, browser, lang, theme) {
 
 // each tab's cards, and its section: what is drawn lowest in it, a card or a
 // button, is what the room over the foot is measured from
-const TABS = { agents: ["#agents", "#agents"], usage: ["#panelQuota .pq-card", "#panelQuota"], stats: ["#panelUsage :is(.pu-tot, .pu-card)", "#panelUsage"], routing: ["#panelRouting .pr-req", "#panelRouting"], art: ["#panelArt .list", "#panelArt"] };
+const TABS = { agents: ["#agents", "#agents"], usage: ["#panelQuota .pq-card", "#panelQuota"], stats: ["#panelUsage :is(.pu-tot, .pu-card)", "#panelUsage"], routing: ["#panelRouting .pr-req", "#panelRouting"] };
 
 for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium", "webkit"])) {
   for (const [lang, theme] of [["zh", "light"], ["zh", "dark"], ["en", "light"], ["zh-TW", "dark"], ["ja", "light"], ["de", "dark"], ["ko", "light"]]) {

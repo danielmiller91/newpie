@@ -15,12 +15,11 @@ var webGuessers int // addresses TestWebKeyGuessesAreHeld has used
 
 // A MAGPIE_WEB_KEY somebody made up isn't found by trying: once too many
 // wrong keys came from an address, the right one gets the same answer from
-// there, by the link, the form, the cookie, and a tab opening an artifact.
+// there, by the link, the form, and the cookie.
 func TestWebKeyGuessesAreHeld(t *testing.T) {
 	const key = "correct-horse-battery"
 	served := http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) { rw.WriteHeader(http.StatusTeapot) })
 	h := webGuard("c", key, "", nil, served)
-	signedIn := webSignedIn("c", key, nil)
 	// an address of its own each time, as the tries outlive a test
 	from := func() string {
 		webGuessers++
@@ -64,22 +63,12 @@ func TestWebKeyGuessesAreHeld(t *testing.T) {
 			right.Header().Get("Retry-After") != wrong.Header().Get("Retry-After") || right.Header().Get("Set-Cookie") != "" {
 			t.Errorf("%s: the right key after 30 wrong ones: %d %v %s\na wrong one: %d %v", name, right.Code, right.Header(), right.Body, wrong.Code, wrong.Header())
 		}
-		if signedIn(cookie(guesser, key)) {
-			t.Errorf("%s: a tab opening an artifact tells the right key", name)
-		}
 		if w := do(ask(other, key)); w.Code == http.StatusUnauthorized {
 			t.Errorf("%s: another address is held: %d %s", name, w.Code, w.Body)
 		}
 	}
 
-	// that tab's own tries count
 	guesser := from()
-	for i := range 30 {
-		signedIn(cookie(guesser, fmt.Sprintf("wrong-key-number-%d", i)))
-	}
-	if signedIn(cookie(guesser, key)) {
-		t.Error("wrong keys of a tab opening an artifact aren't counted")
-	}
 	// and a request holds only a few
 	many := make([]string, 500, 501)
 	for i := range many {

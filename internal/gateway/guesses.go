@@ -130,8 +130,7 @@ func pageNeedsKey(r *http.Request) bool {
 	case o == "", appOrigin(o):
 		return false
 	case o == "null":
-		// an artifact's own requests carry its token, which is no key
-		return !artifactPageRead(r) && !artifactAPICall(r)
+		return true
 	case o == browserext.Origin:
 		return !loopbackHost(r.Host) || corsAllowed(o)
 	default:

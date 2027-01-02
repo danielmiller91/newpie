@@ -17,6 +17,7 @@ import (
 
 	"github.com/yetone/magpie/internal/access"
 	"github.com/yetone/magpie/internal/catalog"
+	"github.com/yetone/magpie/internal/mcprelay"
 	"github.com/yetone/magpie/internal/sessions"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/tooldefaults"
@@ -1345,11 +1346,6 @@ func (s *Server) hubMCPRun(r *http.Request, agent string, t hubTool, args json.R
 	// refused whichever way it was found
 	if who := access.Caller(r.Context()); !who.MCPAllows(t.Server, t.Tool) {
 		return toolResult(keyMCPToolRefused(who, t.Server, t.Tool), true)
-	}
-	// so is one that isn't open to a run a comment started; the servers run
-	// by a command are the Library's to judge (Call)
-	if t.Own != "" && t.Own != SearchMCPPath && HubCallerOf(r.Context()).Sent != "" {
-		return toolResult(SentClosed, true)
 	}
 	release, err := reserveFor(access.Caller(r.Context()), int64(len(args)), "", limitClock())
 	if err != nil {
